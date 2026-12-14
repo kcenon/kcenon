@@ -983,9 +983,9 @@
       }
     },
     {
-      "id": "claude-config",
-      "title": "claude-config",
-      "github": "https://github.com/kcenon/claude-config",
+      "id": "common-harness",
+      "title": "common_harness",
+      "github": "https://github.com/kcenon/common_harness",
       "description": {
         "ko": "AI-네이티브 SDLC 자산 저장소. LLM 에이전트용 <strong>스킬·훅·에이전트 정의를 버전 관리</strong>하고, CI 검증·회귀 테스트·릴리스 파이프라인으로 배포하는 워크플로 인프라.",
         "en": "AI-native SDLC asset repository. <strong>Version-controlled skills, hooks, and agent definitions</strong> for LLM agents, shipped through CI validation, regression tests, and a release pipeline."
@@ -1016,7 +1016,7 @@
         "ko": "AI 개발 자동화",
         "en": "AI-assisted development"
       },
-      "reviewedAt": "2026-10-11",
+      "reviewedAt": "2026-12-14",
       "status": {
         "ko": "버전 관리되는 스킬·훅·에이전트 설정",
         "en": "Versioned skills, hooks, and agent configuration"
@@ -1027,7 +1027,7 @@
             "ko": "설치와 지원 범위",
             "en": "Installation and support"
           },
-          "url": "https://github.com/kcenon/claude-config/blob/main/README.md"
+          "url": "https://github.com/kcenon/common_harness/blob/main/README.md"
         }
       ]
     },
@@ -1338,20 +1338,20 @@
         "en": "C++ systems libraries"
       },
       "description": {
-        "ko": "ASIO 기반 C++20 비동기 네트워크. TCP/UDP, TLS, WebSocket, HTTP/2, gRPC, QUIC 관련 API를 제공합니다.",
-        "en": "ASIO-based C++20 asynchronous networking with TCP/UDP, TLS, WebSocket, HTTP/2, gRPC, and QUIC APIs."
+        "ko": "Zero-Asio 네이티브 비동기 I/O(epoll/kqueue/IOCP) 기반 C++20 네트워크. TCP/UDP, TLS, WebSocket, HTTP/2, gRPC, QUIC 관련 API를 제공합니다.",
+        "en": "Zero-Asio native async I/O (epoll/kqueue/IOCP) C++20 networking with TCP/UDP, TLS, WebSocket, HTTP/2, gRPC, and QUIC APIs."
       },
       "tags": [
         "C++20",
-        "ASIO",
+        "Zero-Asio",
         "TLS",
         "Networking"
       ],
       "status": {
-        "ko": "개발 API와 배포 버전 구분 · QUIC 일부 및 DTLS는 실험적",
-        "en": "Development APIs differ from releases; parts of QUIC and DTLS are experimental"
+        "ko": "Zero-Asio v1.0.0 아키텍처 전환 완료 · QUIC 일부 및 DTLS는 실험적",
+        "en": "Zero-Asio v1.0.0 architecture completed; parts of QUIC and DTLS are experimental"
       },
-      "reviewedAt": "2026-10-11",
+      "reviewedAt": "2026-12-14",
       "sources": [
         {
           "label": {
@@ -1371,12 +1371,12 @@
       "expanded": {
         "features": {
           "ko": [
-            "ASIO 기반 비동기 TCP·UDP 통신과 연결 수명주기 관리",
+            "OS 네이티브 epoll·kqueue·IOCP 기반 비동기 TCP·UDP 통신과 연결 수명주기 관리",
             "TLS 보안 통신과 WebSocket·HTTP 인터페이스",
             "프로토콜별 릴리스·개발·실험적 지원 범위를 매트릭스로 관리"
           ],
           "en": [
-            "ASIO-based asynchronous TCP/UDP communication and connection lifecycle management",
+            "OS-native epoll/kqueue/IOCP asynchronous TCP/UDP communication and connection lifecycle management",
             "TLS-secured communication and WebSocket/HTTP interfaces",
             "A protocol matrix distinguishing released, development, and experimental support"
           ]
