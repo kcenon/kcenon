@@ -23,8 +23,8 @@
 
 ## 기술 및 표준 적용 경험
 
-- **언어:** C++ (14/17/20), C#, Rust, Go, Python, TypeScript.
-- **시스템:** ASIO, RabbitMQ, Redis, PostgreSQL, OpenTelemetry, Docker, AWS, GitHub Actions.
+- **언어:** C++ (14/17/20/23), C#, Rust, Go, Python, TypeScript.
+- **시스템:** Zero-Asio 비동기 I/O (epoll/kqueue/IOCP), RabbitMQ, Redis, PostgreSQL, OpenTelemetry, Docker, AWS, GitHub Actions.
 - **영상 및 UI:** DICOM/PACS, Qt, WPF/MVVM.
 - **의료기기 엔지니어링:** IEC 62304, ISO 13485(이를 기반으로 한 식약처 의료기기 GMP 포함), ISO 14971을 요구사항, 위험 분석, 검증, 추적성, 인허가 문서화, 심사 준비에 적용한 경험입니다. 개인 자격증이 아닌 엔지니어링, 제품 인허가, 심사 준비 업무 경험을 설명합니다.
 
