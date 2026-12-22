@@ -23,8 +23,8 @@ See the [career history](https://kcenon.github.io/kcenon/portfolio/#career) for 
 
 ## Technologies and standards experience
 
-- **Languages:** C++ (14/17/20), C#, Rust, Go, Python, TypeScript.
-- **Systems:** ASIO, RabbitMQ, Redis, PostgreSQL, OpenTelemetry, Docker, AWS, GitHub Actions.
+- **Languages:** C++ (14/17/20/23), C#, Rust, Go, Python, TypeScript.
+- **Systems:** Zero-Asio async I/O (epoll/kqueue/IOCP), RabbitMQ, Redis, PostgreSQL, OpenTelemetry, Docker, AWS, GitHub Actions.
 - **Imaging and UI:** DICOM/PACS, Qt, WPF/MVVM.
 - **Medical-device engineering:** experience applying IEC 62304, ISO 13485 (including the Korean MFDS medical device GMP built on it), and ISO 14971 to requirements, risk analysis, verification, traceability, regulatory documentation, and audit preparation. These describe engineering, product-approval, and audit-preparation experience, not personal certifications.
 
