@@ -930,59 +930,6 @@
   ],
   "openSource": [
     {
-      "id": "claude-code-agent",
-      "title": "claude_code_agent",
-      "github": "https://github.com/kcenon/claude_code_agent",
-      "group": {
-        "ko": "AI 개발 자동화",
-        "en": "AI-assisted development"
-      },
-      "description": {
-        "ko": "Claude Agent SDK 기반 <strong>요구사항→문서→구현→PR</strong> 워크플로. 신규 개발, 기존 프로젝트 개선, GitHub 이슈 가져오기를 지원합니다.",
-        "en": "Claude Agent SDK workflows from <strong>requirements to documents, implementation, and PRs</strong>, with greenfield, enhancement, and GitHub issue import modes."
-      },
-      "tags": [
-        "TypeScript",
-        "Claude Agent SDK",
-        "SDLC"
-      ],
-      "status": {
-        "ko": "개발 브랜치 기준 · 설치 패키지의 지원 범위는 별도 확인",
-        "en": "Development branch; check the installed package for supported behavior"
-      },
-      "reviewedAt": "2026-10-11",
-      "sources": [
-        {
-          "label": {
-            "ko": "개발 개요",
-            "en": "Development overview"
-          },
-          "url": "https://github.com/kcenon/claude_code_agent/blob/develop/README.md"
-        },
-        {
-          "label": {
-            "ko": "런타임 구성",
-            "en": "Runtime inventory"
-          },
-          "url": "https://github.com/kcenon/claude_code_agent/blob/develop/docs/architecture/runtime-inventory.md"
-        }
-      ],
-      "expanded": {
-        "features": {
-          "ko": [
-            "요구사항을 PRD·SRS·설계 문서와 구현 작업으로 연결하는 개발 파이프라인",
-            "신규 개발·기존 프로젝트 개선·GitHub 이슈 가져오기 모드 지원",
-            "Claude Agent SDK 기반 실행과 단계별 검증·승인 흐름"
-          ],
-          "en": [
-            "Development pipelines connecting requirements to PRDs, SRSs, design documents, and implementation tasks",
-            "Modes for new projects, enhancements, and importing existing GitHub issues",
-            "Claude Agent SDK execution with validation and approval steps"
-          ]
-        }
-      }
-    },
-    {
       "id": "common-harness",
       "title": "common_harness",
       "github": "https://github.com/kcenon/common_harness",
