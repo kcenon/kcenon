@@ -1222,6 +1222,22 @@
   text-align: center;
 }
 
+/* Problem and solution lines above the metrics */
+.preview-case {
+  margin: 0.75rem 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.preview-case-row + .preview-case-row {
+  margin-top: 0.25rem;
+}
+
+.preview-case-row strong {
+  margin-right: 0.5rem;
+  color: var(--text-primary);
+}
+
 .preview-metric-change.negative {
   color: #ef4444;
 }

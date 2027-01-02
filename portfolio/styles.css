@@ -1555,6 +1555,42 @@ body {
 }
 
 /* Project Metrics */
+/* Problem and solution lines that lead into the metrics (the result) */
+.project-case {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 10px;
+    align-items: baseline;
+    margin-bottom: 10px;
+}
+
+.case-row {
+    display: contents;
+}
+
+.case-label {
+    justify-self: start;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1.6;
+    white-space: nowrap;
+    color: var(--tone);
+    background: var(--tone-bg);
+}
+
+.case-text {
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    word-break: keep-all;
+}
+
+.case-problem .case-label { --tone: var(--amber); --tone-bg: var(--amber-bg); }
+.case-solution .case-label { --tone: var(--blue); --tone-bg: var(--blue-bg); }
+.case-result .case-label { --tone: var(--emerald); --tone-bg: var(--emerald-bg); }
+
 .project-metrics {
     display: flex;
     flex-wrap: wrap;
@@ -1692,6 +1728,9 @@ body {
     font-size: 0.85rem;
     color: var(--text-secondary);
     line-height: 1.6;
+    /* Keep Korean words whole; a token longer than the line still wraps. */
+    word-break: keep-all;
+    overflow-wrap: break-word;
 }
 
 .expanded-section li::before {

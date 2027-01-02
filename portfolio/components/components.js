@@ -125,6 +125,29 @@ function renderTags(tags) {
     return tags.map(tag => `<span class="tag">${_esc(tag)}</span>`).join('');
 }
 
+// Render the problem and solution lines that lead into the metrics.
+// `summary` is optional: { problem, solution }, each bilingual and each
+// optional. `hasResult` adds the label that introduces the metrics below it.
+function renderCaseSummary(summary, hasResult) {
+    if (!summary) return '';
+    const labels = _getLang() === 'ko'
+        ? { problem: '문제', solution: '해결', result: '결과' }
+        : { problem: 'Problem', solution: 'Solution', result: 'Result' };
+    const rows = ['problem', 'solution'].map(key => {
+        const text = summary[key] ? _getText(summary[key]) : '';
+        return text ? `
+            <p class="case-row case-${key}">
+                <span class="case-label">${labels[key]}</span>
+                <span class="case-text">${_esc(text)}</span>
+            </p>` : '';
+    }).join('');
+    if (!rows) return '';
+    const result = hasResult
+        ? `<p class="case-row case-result"><span class="case-label">${labels.result}</span></p>`
+        : '';
+    return `<div class="project-case">${rows}${result}</div>`;
+}
+
 // Render metrics. `note` is an optional line below them for the conditions
 // the metrics share, such as the test they were measured in.
 function renderMetrics(metrics, note) {
@@ -194,6 +217,7 @@ function renderFeaturedProject(project, index) {
             ${renderPeriodWithDuration(project.period)}
             <div class="role-badges">${renderRoleBadges(project.roles)}</div>
             <p class="project-description">${_getText(project.description)}</p>
+            ${renderCaseSummary(project.caseSummary, project.metrics?.length > 0)}
             ${renderMetrics(project.metrics, project.metricsNote)}
             <div class="project-tags">${renderTags(project.tags)}</div>
             <button class="expand-btn" aria-expanded="false">
@@ -215,8 +239,8 @@ function renderFeaturedProject(project, index) {
 function renderProjectCard(project) {
     const lang = _getLang();
     const labels = lang === 'ko'
-        ? { roles: '담당 역할', challenges: '기술적 도전', solutions: '해결 방법' }
-        : { roles: 'Roles', challenges: 'Challenges', solutions: 'Solutions' };
+        ? { roles: '담당 역할', challenges: '기술적 도전', solutions: '해결 방법', achievements: '성과' }
+        : { roles: 'Roles', challenges: 'Challenges', solutions: 'Solutions', achievements: 'Achievements' };
 
     return `
         <article class="project-card expandable" id="project-${_esc(project.id)}">
@@ -227,6 +251,7 @@ function renderProjectCard(project) {
             ${renderPeriodWithDuration(project.period)}
             <div class="role-badges">${renderRoleBadges(project.roles)}</div>
             <p class="project-description">${_getText(project.description)}</p>
+            ${renderCaseSummary(project.caseSummary, project.metrics?.length > 0)}
             ${renderMetrics(project.metrics, project.metricsNote)}
             <div class="project-tags">${renderTags(project.tags)}</div>
             <button class="expand-btn" aria-expanded="false">
@@ -239,6 +264,7 @@ function renderProjectCard(project) {
                 ${renderExpandedList(labels.roles, _getArray(project.expanded?.roles))}
                 ${renderExpandedList(labels.challenges, _getArray(project.expanded?.challenges))}
                 ${renderExpandedList(labels.solutions, _getArray(project.expanded?.solutions))}
+                ${renderExpandedList(labels.achievements, _getArray(project.expanded?.achievements))}
                 ${renderCertifications(project.expanded?.certifications)}
             </div>
         </article>
