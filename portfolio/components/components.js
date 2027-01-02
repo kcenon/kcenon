@@ -125,9 +125,11 @@ function renderTags(tags) {
     return tags.map(tag => `<span class="tag">${_esc(tag)}</span>`).join('');
 }
 
-// Render metrics
-function renderMetrics(metrics) {
+// Render metrics. `note` is an optional line below them for the conditions
+// the metrics share, such as the test they were measured in.
+function renderMetrics(metrics, note) {
     if (!metrics || metrics.length === 0) return '';
+    const noteText = note ? _getText(note) : '';
     return `
         <div class="project-metrics">
             ${metrics.map(m => `
@@ -137,6 +139,7 @@ function renderMetrics(metrics) {
                     ${m.change ? `<span class="metric-change ${m.positive ? 'positive' : ''}">${_esc(_getText(m.change))}</span>` : ''}
                 </div>
             `).join('')}
+            ${noteText ? `<p class="metrics-note">${_esc(noteText)}</p>` : ''}
         </div>
     `;
 }
@@ -191,7 +194,7 @@ function renderFeaturedProject(project, index) {
             ${renderPeriodWithDuration(project.period)}
             <div class="role-badges">${renderRoleBadges(project.roles)}</div>
             <p class="project-description">${_getText(project.description)}</p>
-            ${renderMetrics(project.metrics)}
+            ${renderMetrics(project.metrics, project.metricsNote)}
             <div class="project-tags">${renderTags(project.tags)}</div>
             <button class="expand-btn" aria-expanded="false">
                 <span>${_t('expand')}</span>
@@ -224,7 +227,7 @@ function renderProjectCard(project) {
             ${renderPeriodWithDuration(project.period)}
             <div class="role-badges">${renderRoleBadges(project.roles)}</div>
             <p class="project-description">${_getText(project.description)}</p>
-            ${renderMetrics(project.metrics)}
+            ${renderMetrics(project.metrics, project.metricsNote)}
             <div class="project-tags">${renderTags(project.tags)}</div>
             <button class="expand-btn" aria-expanded="false">
                 <span>${_t('expand')}</span>

@@ -118,8 +118,8 @@
         {
           "value": "15 MB/s",
           "label": {
-            "ko": "100Mbps 회선 실효 전송량 (실시간 압축·해제 포함)",
-            "en": "Effective throughput on a 100 Mbps link (incl. real-time compression/decompression)"
+            "ko": "100Mbps 회선 실효 전송량",
+            "en": "Effective throughput on a 100 Mbps link"
           },
           "change": {
             "ko": "회선 상한 12.5 MB/s 초과",
@@ -130,8 +130,8 @@
         {
           "value": "25 ms",
           "label": {
-            "ko": "전송 요청부터 수신 완료까지 지연 (압축·해제 포함)",
-            "en": "Latency from transfer request to reception complete (incl. compression/decompression)"
+            "ko": "영상 한 장의 전송 요청부터 수신 완료까지",
+            "en": "Per image, from transfer request to reception complete"
           },
           "change": {
             "ko": "이전 대비 -50%",
@@ -142,11 +142,15 @@
         {
           "value": "≤3%",
           "label": {
-            "ko": "코어당 CPU 사용률 (1GB 이상을 2곳 이상에 동시 전송)",
-            "en": "CPU usage per core (sending 1 GB+ to two or more PCs at once)"
+            "ko": "코어당 CPU 사용률",
+            "en": "CPU usage per core"
           }
         }
       ],
+      "metricsNote": {
+        "ko": "세 수치 모두 같은 부하 테스트 기준: 수백 KB 영상 파일 다수(합계 1GB 이상)를 2곳 이상의 PC에 동시 전송, 실시간 압축·해제 포함",
+        "en": "All three from the same load test: many image files of a few hundred KB each (1 GB or more in total) sent to two or more PCs at once, with real-time compression and decompression"
+      },
       "tags": [
         "C++14",
         "C#",
@@ -188,15 +192,15 @@
         },
         "solutions": {
           "ko": [
-            "비동기 I/O와 멀티스레드 파이프라인에 LZ4 기반 실시간 무손실 압축·해제를 결합해 회선 상한을 넘는 전송량 확보 (전체 전송 용량 ÷ 소요 시간 기준 15 MB/s, 이전 대비 처리량 2배)",
-            "압축·전송 부하를 여러 코어에 분산해, 1GB 이상을 2곳 이상의 PC에 동시 전송하는 부하 테스트에서 코어당 CPU 사용률 3% 이하 유지",
+            "비동기 I/O와 여러 코어에 부하를 분산하는 멀티스레드 파이프라인에 LZ4 기반 실시간 무손실 압축·해제를 결합해 회선 상한을 넘는 전송량 확보",
+            "수백 KB 영상 파일 다수(합계 1GB 이상)를 2곳 이상의 PC에 동시 전송하는 부하 테스트에서 실효 전송량 15 MB/s(전체 전송 용량 ÷ 소요 시간), 영상 한 장당 요청부터 수신 완료까지 25 ms, 코어당 CPU 사용률 3% 이하 확인 (이전 대비 처리량 2배, 지연 50% 감소)",
             "PostgreSQL 분산 데이터 저장소 설계 및 Database Gateway 구축",
             "Database Gateway를 통한 데이터 암호화/복호화 및 네트워크 전체 시스템 자동 상태 동기화",
             "DCMTK 라이브러리 커스터마이징으로 호환성 문제 해결"
           ],
           "en": [
-            "Combined async I/O and a multi-threaded pipeline with LZ4-based real-time lossless compression and decompression to exceed the line rate (15 MB/s as total size transferred over elapsed time, 2x throughput vs. previous)",
-            "Spread the compression and transfer load across cores, keeping CPU usage at or below 3% per core in a load test that sent 1 GB or more to two or more PCs at once",
+            "Combined async I/O and a multi-threaded pipeline that spreads the load across cores with LZ4-based real-time lossless compression and decompression to exceed the line rate",
+            "In a load test that sent many image files of a few hundred KB each (1 GB or more in total) to two or more PCs at once: 15 MB/s effective throughput (total size transferred over elapsed time), 25 ms per image from transfer request to reception complete, and CPU usage at or below 3% per core (2x throughput and 50% lower latency vs. previous)",
             "Designed PostgreSQL distributed data store and built Database Gateway",
             "Implemented data encryption/decryption and automatic system state sync via Database Gateway",
             "Resolved compatibility issues by customizing DCMTK library"
