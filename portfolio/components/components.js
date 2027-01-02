@@ -73,6 +73,15 @@ const IconKeyMap = {
     'hardware': 'sliders'
 };
 
+// 카드마다 순환시키는 색조 (styles.css의 tone-* 클래스)
+const _tones = ['blue', 'violet', 'emerald', 'amber', 'cyan', 'rose'];
+const _toneClass = (index) => `tone-${_tones[index % _tones.length]}`;
+
+// 경력 배지 종류별 색조
+// 프로토타입 없는 객체: 데이터 값이 내장 속성 이름과 겹쳐도 조회되지 않는다
+const CareerBadgeTones = Object.assign(Object.create(null),
+    { MedTech: 'tone-rose', SaaS: 'tone-cyan', IPO: 'tone-amber' });
+
 // Resolve a data icon key to its SVG markup
 const _getIcon = (key) => Icons[IconKeyMap[key] || key] || Icons.fileText;
 
@@ -162,7 +171,7 @@ function renderExpandedList(title, items) {
 }
 
 // Render a featured project card
-function renderFeaturedProject(project) {
+function renderFeaturedProject(project, index) {
     const iconSvg = ProjectIconMap[project.icon] || Icons.hospital;
     const lang = _getLang();
     const labels = lang === 'ko'
@@ -170,7 +179,7 @@ function renderFeaturedProject(project) {
         : { roles: 'Roles', challenges: 'Challenges', solutions: 'Solutions', achievements: 'Achievements' };
 
     return `
-        <article class="project-card featured expandable" id="project-${_esc(project.id)}">
+        <article class="project-card featured expandable ${_toneClass(index)}" id="project-${_esc(project.id)}">
             <div class="project-header">
                 <div class="project-icon">${iconSvg}</div>
                 <div class="project-meta">
@@ -281,8 +290,8 @@ function renderOpenSourceGroups(projects) {
         if (!groups.has(title)) groups.set(title, []);
         groups.get(title).push(project);
     });
-    return Array.from(groups, ([title, entries]) => `
-        <div class="opensource-group">
+    return Array.from(groups, ([title, entries], index) => `
+        <div class="opensource-group ${_toneClass(index)}">
             <h4 class="projects-subtitle">${_esc(title)}</h4>
             <div class="projects-grid">${entries.map(renderOpenSourceCard).join('')}</div>
         </div>`).join('');
@@ -309,7 +318,7 @@ function renderProjects(data, container) {
         <!-- Featured Projects -->
         <div class="project-category" data-category="featured">
             <div class="projects-featured">
-                ${data.featured.map(renderFeaturedProject).join('')}
+                ${data.featured.map((project, index) => renderFeaturedProject(project, index)).join('')}
             </div>
         </div>
 
@@ -532,7 +541,7 @@ function renderCareer(data, container) {
                         <div class="timeline-header">
                             <h3 class="timeline-title">${_esc(_getText(item.company))}</h3>
                             <span class="timeline-period">${renderTimelinePeriod(item.period)}</span>
-                            ${item.badge ? `<span class="timeline-badge">${_esc(_getText(item.badge))}</span>` : ''}
+                            ${item.badge ? `<span class="timeline-badge ${CareerBadgeTones[item.badge] || ''}">${_esc(_getText(item.badge))}</span>` : ''}
                         </div>
                         <p class="timeline-role">${_esc(_getText(item.role))}</p>
                         ${item.companyDescription ? `<p class="timeline-company-desc">${_esc(_getText(item.companyDescription))}</p>` : ''}
@@ -573,10 +582,10 @@ function renderExpertise(data, container) {
         <p class="section-description">${_t('expertise.desc')}</p>
         ${data.standardsNote ? `<p class="section-description">${_esc(_getText(data.standardsNote))}</p>` : ''}
         <div class="expertise-grid">
-            ${data.categories.map(cat => {
+            ${data.categories.map((cat, index) => {
                 if (cat.tags) {
                     return `
-                        <div class="expertise-category">
+                        <div class="expertise-category ${_toneClass(index)}">
                             <h3 class="expertise-title">
                                 <span class="expertise-icon">${_getIcon(cat.icon)}</span>
                                 ${_esc(_getText(cat.title))}
@@ -589,7 +598,7 @@ function renderExpertise(data, container) {
                 }
                 const items = _getArray(cat.items);
                 return `
-                    <div class="expertise-category">
+                    <div class="expertise-category ${_toneClass(index)}">
                         <h3 class="expertise-title">
                             <span class="expertise-icon">${_getIcon(cat.icon)}</span>
                             ${_esc(_getText(cat.title))}
@@ -607,8 +616,8 @@ function renderExpertise(data, container) {
 
 // Render lifecycle details
 function renderLifecycleDetails(data, container) {
-    container.innerHTML = data.lifecycleDetails.map(item => `
-        <div class="lifecycle-card">
+    container.innerHTML = data.lifecycleDetails.map((item, index) => `
+        <div class="lifecycle-card ${_toneClass(index)}">
             <h4><span class="lifecycle-icon">${_getIcon(item.icon)}</span>${_esc(_getText(item.title))}</h4>
             <p>${_esc(_getText(item.description))}</p>
         </div>
@@ -643,8 +652,8 @@ function renderManager(data, container) {
         if (!highlights || highlights.length === 0) return '';
         return `
             <div class="manager-highlights-grid">
-                ${highlights.map(h => `
-                    <div class="manager-highlight-card">
+                ${highlights.map((h, index) => `
+                    <div class="manager-highlight-card ${_toneClass(index)}">
                         <div class="highlight-icon">${_getIcon(h.icon)}</div>
                         <div class="manager-highlight-value">${_esc(_getText(h.value))}</div>
                         <div class="manager-highlight-label">${_esc(_getText(h.label))}</div>
@@ -660,7 +669,7 @@ function renderManager(data, container) {
         const renderBadges = (items) =>
             (items || []).filter(Boolean).map(text => `<span class="metric-badge">${_esc(text)}</span>`).join('');
 
-        return capabilities.map(cap => {
+        return capabilities.map((cap, index) => {
             const badges = [];
 
             // Common metrics
@@ -694,7 +703,7 @@ function renderManager(data, container) {
             const highlights = _getArray(cap.highlights);
 
             return `
-                <div class="manager-capability-card">
+                <div class="manager-capability-card ${_toneClass(index)}">
                     <h3 class="capability-title"><span class="capability-icon">${_getIcon(cap.icon)}</span>${_esc(_getText(cap.title))}</h3>
                     <p class="capability-description">${_esc(_getText(cap.description))}</p>
                     ${highlights && highlights.length > 0 ? `
@@ -767,8 +776,8 @@ function renderManager(data, container) {
             <div class="soft-skills-section">
                 <h3 class="subsection-title">${lang === 'ko' ? '소프트 스킬' : 'Soft Skills'}</h3>
                 <div class="soft-skills-grid">
-                    ${skills.map(skill => `
-                        <div class="soft-skill-item">
+                    ${skills.map((skill, index) => `
+                        <div class="soft-skill-item ${_toneClass(index)}">
                             <span class="skill-icon">${_getIcon(skill.icon)}</span>
                             <div>
                                 <span class="skill-name">${_esc(_getText(skill.title))}</span>

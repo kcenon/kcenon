@@ -545,15 +545,14 @@ if (nav) {
 
 const style = document.createElement('style');
 style.textContent = `
-    .animate-on-scroll {
+    .animate-on-scroll:not(.visible) {
         opacity: 0;
         transform: translateY(30px);
-        transition: opacity 0.6s ease, transform 0.6s ease;
     }
 
+    /* transform은 지정하지 않아야 카드의 hover 효과를 덮어쓰지 않는다 */
     .animate-on-scroll.visible {
-        opacity: 1;
-        transform: translateY(0);
+        transition: opacity 0.6s ease, transform 0.3s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .nav-links a.active {

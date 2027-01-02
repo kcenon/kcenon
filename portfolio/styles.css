@@ -11,7 +11,7 @@
     --text-muted: #64748b;
     --accent: #2563eb;
     --accent-hover: #1d4ed8;
-    --accent-light: #dbeafe;
+    --accent-light: #eff6ff;
     --border: #e2e8f0;
     --border-hover: #cbd5e1;
     --card-bg: #ffffff;
@@ -19,6 +19,29 @@
     --code-text: #e2e8f0;
     --success: #047857;
     --warning: #f59e0b;
+    --section-alt: #f6f9ff;
+    --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.06);
+    --card-shadow-hover: 0 4px 8px rgba(15, 23, 42, 0.06), 0 12px 28px rgba(37, 99, 235, 0.14);
+    --hero-glow: rgba(99, 102, 241, 0.2);
+    --hero-dot: rgba(37, 99, 235, 0.2);
+    /* 브랜드 지점에만 쓰는 그라데이션 */
+    --gradient-start: #2563eb;
+    --gradient-end: #7c3aed;
+    /* 의미 색: 진한 글자색과 옅은 배경색의 쌍 */
+    --blue: #1d4ed8;
+    --blue-bg: #d6e6ff;
+    --violet: #6d28d9;
+    --violet-bg: #ede9fe;
+    --emerald: #047857;
+    --emerald-bg: #d1fae5;
+    --amber: #92400e;
+    --amber-bg: #fef3c7;
+    --cyan: #0e7490;
+    --cyan-bg: #cffafe;
+    --rose: #be123c;
+    --rose-bg: #ffe4e6;
+    --tone: var(--blue);
+    --tone-bg: var(--blue-bg);
     --font-mono: 'JetBrains Mono', monospace;
 }
 
@@ -31,13 +54,72 @@
     --text-muted: #94a3b8;
     --accent: #60a5fa;
     --accent-hover: #93c5fd;
-    --accent-light: #1e3a5f;
+    --accent-light: #172c4d;
     --border: #334155;
     --border-hover: #475569;
     --card-bg: #1e293b;
     --code-bg: #0f172a;
     --code-text: #e2e8f0;
     --success: #34d399;
+    --section-alt: #141e36;
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.25);
+    --card-shadow-hover: 0 4px 8px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(0, 0, 0, 0.45);
+    --hero-glow: rgba(129, 140, 248, 0.25);
+    --hero-dot: rgba(148, 163, 184, 0.22);
+    --gradient-start: #60a5fa;
+    --gradient-end: #a78bfa;
+    --blue: #93c5fd;
+    --blue-bg: #1e3a5f;
+    --violet: #c4b5fd;
+    --violet-bg: #3b2a6b;
+    --emerald: #6ee7b7;
+    --emerald-bg: #0b4a3a;
+    --amber: #fcd34d;
+    --amber-bg: #4a340c;
+    --cyan: #67e8f9;
+    --cyan-bg: #12465a;
+    --rose: #fda4af;
+    --rose-bg: #571b30;
+}
+
+/* 색조 클래스: 카드, 배지, 아이콘 타일이 --tone 과 --tone-bg 를 읽는다 */
+.tone-blue,
+.role-badge.lead,
+.testimonial-label.technical {
+    --tone: var(--blue);
+    --tone-bg: var(--blue-bg);
+}
+
+.tone-violet,
+.role-badge.architect,
+.testimonial-label.leadership {
+    --tone: var(--violet);
+    --tone-bg: var(--violet-bg);
+}
+
+.tone-emerald,
+.role-badge.core-dev,
+.testimonial-label.communication {
+    --tone: var(--emerald);
+    --tone-bg: var(--emerald-bg);
+}
+
+.tone-amber,
+.role-badge.qa-doc,
+.testimonial-label.mentoring {
+    --tone: var(--amber);
+    --tone-bg: var(--amber-bg);
+}
+
+.tone-cyan,
+.testimonial-label.domain {
+    --tone: var(--cyan);
+    --tone-bg: var(--cyan-bg);
+}
+
+.tone-rose {
+    --tone: var(--rose);
+    --tone-bg: var(--rose-bg);
 }
 
 /* ===================================
@@ -105,18 +187,18 @@ body {
 }
 
 .nav-logo {
-    font-family: var(--font-mono);
-    font-size: 1rem;
-    font-weight: 500;
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
     text-decoration: none;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--text-primary);
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
     color: var(--bg-primary);
-    border-radius: 6px;
+    border-radius: 8px;
 }
 
 .nav-links {
@@ -286,8 +368,23 @@ body {
    Hero Section (Unified)
    =================================== */
 .hero-unified {
-    padding: 112px 0 40px;
+    position: relative;
+    isolation: isolate;
+    padding: 128px 0 64px;
     background: var(--bg-primary);
+}
+
+/* 점 격자와 우상단의 빛. 아래로 갈수록 배경색에 녹아든다 */
+.hero-unified::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(ellipse 60% 80% at 88% 0%, var(--hero-glow), transparent 70%),
+        radial-gradient(circle, var(--hero-dot) 1px, transparent 1.5px) 0 0 / 24px 24px;
+    -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent);
+    mask-image: linear-gradient(to bottom, black 30%, transparent);
 }
 
 .hero-unified-container {
@@ -295,9 +392,9 @@ body {
     margin: 0 auto;
     padding: 0 24px;
     display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 64px;
-    align-items: start;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 56px;
+    align-items: center;
 }
 
 /* Profile Section (Left) */
@@ -309,41 +406,48 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: var(--success);
-    font-family: var(--font-mono);
+    padding: 6px 14px;
+    background: var(--emerald-bg);
+    border-radius: 999px;
+    color: var(--emerald);
     font-size: 0.8rem;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .status-dot {
     width: 8px;
     height: 8px;
-    background: var(--success);
+    background: var(--emerald);
     border-radius: 50%;
     animation: pulse 2s infinite;
 }
 
 .profile-name {
-    font-size: 3rem;
-    font-weight: 700;
+    width: fit-content;
+    font-size: 3.5rem;
+    font-weight: 800;
     line-height: 1.15;
     letter-spacing: -0.02em;
-    color: var(--text-primary);
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: var(--accent);
+    -webkit-text-fill-color: transparent;
     margin-bottom: 8px;
 }
 
 .profile-title {
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     font-weight: 500;
     color: var(--text-secondary);
     margin-bottom: 20px;
 }
 
 .profile-summary {
-    font-size: 1rem;
+    font-size: 1.05rem;
     color: var(--text-secondary);
     line-height: 1.75;
-    margin-bottom: 20px;
+    margin-bottom: 24px;
 }
 
 .profile-summary strong {
@@ -353,29 +457,14 @@ body {
 .profile-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 24px;
-    margin-bottom: 28px;
-}
-
-.profile-links a {
-    padding: 4px 0;
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    text-decoration: underline;
-    text-decoration-color: var(--border-hover);
-    text-underline-offset: 4px;
-}
-
-.profile-links a:hover {
-    color: var(--accent-hover);
-    text-decoration-color: currentColor;
+    gap: 10px;
+    margin-bottom: 32px;
 }
 
 .profile-metrics {
     display: flex;
     gap: 24px;
-    padding-top: 20px;
+    padding-top: 24px;
     border-top: 1px solid var(--border);
 }
 
@@ -386,28 +475,34 @@ body {
 
 .metric-number {
     display: block;
-    font-family: var(--font-mono);
-    font-size: 1.35rem;
-    font-weight: 500;
-    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: var(--accent);
     line-height: 1.2;
+    letter-spacing: -0.02em;
 }
 
 .metric-text {
     display: block;
     font-size: 0.8rem;
-    color: var(--text-muted);
-    margin-top: 2px;
+    color: var(--text-secondary);
+    margin-top: 4px;
 }
 
 /* Capabilities Section (Right) */
 .capabilities-section {
-    padding-left: 40px;
-    border-left: 1px solid var(--border);
+    padding: 28px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow-hover);
 }
 
 .capability-item {
-    padding: 14px 0;
+    display: flex;
+    gap: 14px;
+    padding: 16px 0;
     border-bottom: 1px solid var(--border);
 }
 
@@ -416,8 +511,8 @@ body {
 }
 
 .capability-item h3 {
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 700;
     color: var(--text-primary);
     margin-bottom: 2px;
 }
@@ -429,7 +524,7 @@ body {
 }
 
 .tech-stack-unified {
-    padding-top: 16px;
+    padding-top: 20px;
 }
 
 .tech-label {
@@ -450,33 +545,33 @@ body {
 /* Certifications Bar */
 .certifications-bar {
     max-width: 1152px;
-    margin: 40px auto 0;
+    margin: 48px auto 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 32px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-    overflow: hidden;
+    gap: 10px;
 }
 
 .cert-item {
-    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
 }
 
-/* 줄의 첫 항목 앞에 오는 구분선은 부모의 overflow 로 잘려 보이지 않는다 */
-.cert-item::before {
-    content: '';
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: -16px;
-    border-left: 1px solid var(--border-hover);
+.cert-item svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    color: var(--accent);
 }
 
 .cert-name {
-    font-family: var(--font-mono);
     font-size: 0.8rem;
-    color: var(--text-secondary);
+    font-weight: 600;
+    color: var(--text-primary);
 }
 
 /* Responsive for Unified Hero */
@@ -492,24 +587,31 @@ body {
         grid-template-columns: 1fr;
         gap: 32px;
     }
-
-    .capabilities-section {
-        padding-left: 0;
-        border-left: none;
-    }
 }
 
 @media (max-width: 768px) {
     .hero-unified {
-        padding-top: 92px;
+        padding: 96px 0 48px;
     }
 
     .profile-name {
-        font-size: 2.25rem;
+        font-size: 2.75rem;
     }
 
     .profile-title {
-        font-size: 1.05rem;
+        font-size: 1.1rem;
+    }
+
+    .profile-summary {
+        font-size: 1rem;
+    }
+
+    .metric-number {
+        font-size: 1.75rem;
+    }
+
+    .capabilities-section {
+        padding: 20px;
     }
 
     .profile-metrics {
@@ -530,8 +632,9 @@ body {
     font-size: 0.9rem;
     font-weight: 600;
     text-decoration: none;
-    border-radius: 6px;
+    border-radius: 8px;
     transition: border-color 0.2s ease, background-color 0.2s ease;
+    border: 1px solid transparent;
 }
 
 .btn-primary {
@@ -544,14 +647,21 @@ body {
 }
 
 .btn-secondary {
-    background: var(--bg-tertiary);
+    background: var(--card-bg);
     color: var(--text-primary);
-    border: 1px solid var(--border);
+    border-color: var(--border-hover);
 }
 
 .btn-secondary:hover {
-    border-color: var(--border-hover);
-    background: var(--bg-secondary);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.profile-links svg,
+.contact-links svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
 }
 
 /* Code Window */
@@ -616,7 +726,7 @@ body {
    Sections
    =================================== */
 .section {
-    padding: 72px 0;
+    padding: 88px 0;
 }
 
 .section:not([hidden]) {
@@ -624,14 +734,14 @@ body {
 }
 
 .section-alt {
-    background: var(--bg-secondary);
+    background: var(--section-alt);
 }
 
 .section-title {
-    font-size: 1.75rem;
-    font-weight: 700;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
     margin-bottom: 12px;
     color: var(--text-primary);
 }
@@ -641,23 +751,73 @@ body {
     content: counter(section, decimal-leading-zero);
     content: counter(section, decimal-leading-zero) / "";
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: 8px;
     font-family: var(--font-mono);
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     font-weight: 500;
     letter-spacing: 0;
     color: var(--accent);
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)) 2em 50% / 40px 3px no-repeat;
 }
 
 .section-description {
     color: var(--text-secondary);
     max-width: 720px;
-    margin-bottom: 32px;
-    font-size: 1rem;
+    margin-bottom: 40px;
+    font-size: 1.05rem;
 }
 
 .section-description:has(+ .section-description) {
     margin-bottom: 4px;
+}
+
+/* 카드의 공통 모양 */
+.expertise-category,
+.project-card,
+.lifecycle-card,
+.testimonial-card,
+.timeline-content,
+.manager-highlight-card,
+.manager-capability-card,
+.leadership-style-section,
+.soft-skills-section,
+.education-item {
+    padding: 28px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--card-shadow);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.expertise-category:hover,
+.project-card:hover,
+.lifecycle-card:hover,
+.testimonial-card:hover,
+.timeline-content:hover,
+.manager-highlight-card:hover,
+.manager-capability-card:hover,
+.leadership-style-section:hover,
+.soft-skills-section:hover,
+.education-item:hover {
+    border-color: var(--accent);
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .expertise-category,
+    .project-card,
+    .lifecycle-card,
+    .testimonial-card,
+    .timeline-content,
+    .manager-highlight-card,
+    .manager-capability-card,
+    .leadership-style-section,
+    .soft-skills-section,
+    .education-item {
+        padding: 20px;
+    }
 }
 
 /* ===================================
@@ -725,47 +885,43 @@ body {
 .expertise-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-}
-
-.expertise-category {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 20px 24px;
-    transition: border-color 0.2s ease;
-}
-
-.expertise-category:hover {
-    border-color: var(--border-hover);
+    gap: 24px;
 }
 
 .expertise-title {
-    font-size: 1.05rem;
-    font-weight: 600;
-    margin-bottom: 10px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 14px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     color: var(--text-primary);
 }
 
-/* 카드 제목 옆의 선형 아이콘 */
+/* 옅은 색 타일 위의 선형 아이콘 */
 .expertise-icon,
 .capability-icon,
 .lifecycle-icon,
 .skill-icon,
-.highlight-icon {
+.highlight-icon,
+.project-icon {
     display: inline-flex;
     flex-shrink: 0;
-    color: var(--accent);
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--tone-bg);
+    border-radius: 8px;
+    color: var(--tone);
 }
 
 .expertise-icon svg,
 .capability-icon svg,
 .lifecycle-icon svg,
 .skill-icon svg,
-.highlight-icon svg {
+.highlight-icon svg,
+.project-icon svg {
     width: 20px;
     height: 20px;
 }
@@ -779,6 +935,7 @@ body {
     color: var(--text-secondary);
     font-size: 0.9rem;
     border-bottom: 1px solid var(--border);
+    line-height: 1.65;
 }
 
 .expertise-list li:last-child {
@@ -802,28 +959,37 @@ body {
 .testimonial-label,
 .testimonial-context {
     display: inline-block;
-    padding: 2px 8px;
-    background: var(--bg-tertiary);
-    border: 1px solid transparent;
-    border-radius: 4px;
-    color: var(--text-secondary);
+    padding: 3px 9px;
+    background: var(--tone-bg);
+    border-radius: 6px;
+    color: var(--tone);
     font-family: var(--font-mono);
     font-size: 0.75rem;
     font-weight: 500;
     font-variant-ligatures: none;
 }
 
-/* 분류·기술 태그와 구분되도록 역할과 상태는 테두리형으로 표시한다 */
-.role-badge,
-.project-badge,
-.timeline-badge {
-    background: none;
-    border-color: var(--border-hover);
+/* 기술 태그는 카드 색조와 무관하게 항상 파랑이다 */
+.tag,
+.tech-tag {
+    background: var(--blue-bg);
+    color: var(--blue);
 }
 
-.project-badge,
-.timeline-badge {
-    color: var(--accent);
+.role-badge,
+.timeline-badge,
+.testimonial-label {
+    border-radius: 999px;
+}
+
+.project-badge {
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    color: var(--bg-primary);
+}
+
+.testimonial-context {
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
 }
 
 /* ===================================
@@ -835,14 +1001,14 @@ body {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 24px;
+    margin-bottom: 32px;
 }
 
 .filter-tab {
     padding: 6px 14px;
-    background: none;
+    background: var(--card-bg);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 8px;
     color: var(--text-secondary);
     font-family: inherit;
     font-size: 0.85rem;
@@ -879,20 +1045,29 @@ body {
 .projects-featured {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin-bottom: 40px;
+    gap: 24px;
+    margin-bottom: 56px;
 }
 
-.project-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 20px;
-    transition: border-color 0.2s ease;
+/* 대표 프로젝트 카드 상단의 그라데이션 띠 */
+.project-card.featured {
+    position: relative;
+    overflow: hidden;
 }
 
-.project-card:hover {
-    border-color: var(--border-hover);
+.project-card.featured::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+}
+
+/* 공개 프로젝트 카드는 그룹 색조의 왼쪽 강조선을 가진다 */
+.project-card.opensource {
+    border-left: 3px solid var(--tone);
 }
 
 .project-header {
@@ -900,12 +1075,7 @@ body {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    margin-bottom: 10px;
-}
-
-.project-icon {
-    display: flex;
-    color: var(--accent);
+    margin-bottom: 14px;
 }
 
 .project-meta {
@@ -921,22 +1091,22 @@ body {
 }
 
 .project-title {
-    font-size: 1.2rem;
-    font-weight: 600;
+    font-size: 1.25rem;
+    font-weight: 700;
     line-height: 1.4;
     margin-bottom: 6px;
     color: var(--text-primary);
 }
 
 .project-card:not(.featured) .project-title {
-    font-size: 1.05rem;
+    font-size: 1.125rem;
 }
 
 .project-description {
     color: var(--text-secondary);
     font-size: 0.9rem;
     line-height: 1.65;
-    margin-bottom: 14px;
+    margin-bottom: 18px;
     word-break: keep-all;
 }
 
@@ -977,14 +1147,14 @@ body {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-bottom: 8px;
+    margin-bottom: 12px;
 }
 
 .project-period {
     display: block;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
 .project-duration {
@@ -998,9 +1168,9 @@ body {
 }
 
 .project-company-small {
-    font-size: 0.8rem;
-    color: var(--accent);
-    font-weight: 500;
+    font-size: 0.75rem;
+    color: var(--tone);
+    font-weight: 600;
 }
 
 .project-details {
@@ -1026,9 +1196,9 @@ body {
 }
 
 .projects-subtitle {
-    font-size: 1.15rem;
-    font-weight: 600;
-    margin-bottom: 16px;
+    font-size: 1.375rem;
+    font-weight: 700;
+    margin-bottom: 20px;
     color: var(--text-primary);
 }
 
@@ -1041,8 +1211,8 @@ body {
 .projects-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin-bottom: 40px;
+    gap: 24px;
+    margin-bottom: 56px;
 }
 
 .project-category:last-child .projects-grid {
@@ -1093,7 +1263,7 @@ body {
 }
 
 .opensource-cta {
-    margin: 0 0 40px;
+    margin: 0 0 56px;
 }
 
 /* Role Badges */
@@ -1101,18 +1271,18 @@ body {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
 }
 
 /* Project Metrics */
 .project-metrics {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 24px;
-    margin-bottom: 14px;
-    padding: 10px 0;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
+    gap: 12px 24px;
+    margin-bottom: 18px;
+    padding: 16px;
+    background: var(--accent-light);
+    border-radius: 8px;
 }
 
 .metric {
@@ -1122,15 +1292,17 @@ body {
 }
 
 .metric-value {
-    font-family: var(--font-mono);
-    font-size: 1rem;
-    font-weight: 500;
+    font-family: inherit;
+    font-size: 1.75rem;
+    font-weight: 800;
     color: var(--accent);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
 }
 
 .metric-label {
     font-size: 0.75rem;
-    color: var(--text-muted);
+    color: var(--text-secondary);
 }
 
 .metric-change {
@@ -1325,52 +1497,40 @@ body {
 .lifecycle-details {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    gap: 24px;
     margin-top: 24px;
-}
-
-.lifecycle-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 20px;
-    transition: border-color 0.2s ease;
-}
-
-.lifecycle-card:hover {
-    border-color: var(--accent);
 }
 
 .lifecycle-card h4 {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 0.95rem;
-    font-weight: 600;
+    gap: 12px;
+    font-size: 1.125rem;
+    font-weight: 700;
     color: var(--text-primary);
-    margin-bottom: 6px;
+    margin-bottom: 10px;
 }
 
 .lifecycle-card p {
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     color: var(--text-secondary);
-    line-height: 1.5;
+    line-height: 1.65;
 }
 
 .gmp-readiness {
-    margin-top: 48px;
+    margin-top: 56px;
 }
 
 .gmp-readiness-title {
-    font-size: 1.15rem;
-    font-weight: 600;
+    font-size: 1.375rem;
+    font-weight: 700;
     color: var(--text-primary);
     margin-bottom: 8px;
 }
 
 .gmp-readiness-desc {
     max-width: 720px;
-    margin-bottom: 20px;
+    margin-bottom: 24px;
     color: var(--text-secondary);
     font-size: 0.95rem;
     line-height: 1.6;
@@ -1382,14 +1542,21 @@ body {
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    gap: 24px;
 }
 
 .gmp-step-number {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--accent);
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    border-radius: 50%;
+    color: var(--bg-primary);
+    font-size: 0.9rem;
+    font-weight: 700;
 }
 
 @media (max-width: 1024px) {
@@ -1414,20 +1581,32 @@ body {
    Testimonials Section
    =================================== */
 .testimonial-highlight {
-    margin-bottom: 16px;
+    margin-bottom: 24px;
 }
 
 .testimonial-featured {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    border-left: 3px solid var(--accent);
-    padding: 24px;
+    position: relative;
+    padding: 36px 40px 36px 104px;
+    background: linear-gradient(120deg, var(--accent-light), var(--violet-bg));
+    border: 1px solid var(--blue-bg);
+    border-radius: 16px;
+}
+
+.testimonial-featured::before {
+    content: '\201C';
+    position: absolute;
+    top: 20px;
+    left: 32px;
+    font-family: Georgia, serif;
+    font-size: 7rem;
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0.35;
 }
 
 .testimonial-quote {
     max-width: 860px;
-    font-size: 1.1rem;
+    font-size: 1.2rem;
     line-height: 1.7;
     color: var(--text-primary);
 }
@@ -1450,7 +1629,7 @@ body {
 }
 
 .testimonial-featured .author-relation {
-    color: var(--text-muted);
+    color: var(--text-secondary);
     font-size: 0.85rem;
 }
 
@@ -1462,21 +1641,12 @@ body {
 .testimonials-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    gap: 24px;
 }
 
 .testimonial-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 20px;
-    transition: border-color 0.2s ease;
     display: flex;
     flex-direction: column;
-}
-
-.testimonial-card:hover {
-    border-color: var(--border-hover);
 }
 
 .testimonial-text {
@@ -1549,11 +1719,16 @@ body {
     }
 
     .testimonial-featured {
-        padding: 20px;
+        padding: 72px 20px 20px;
+    }
+
+    .testimonial-featured::before {
+        top: 12px;
+        left: 18px;
     }
 
     .testimonial-quote {
-        font-size: 1rem;
+        font-size: 1.05rem;
     }
 }
 
@@ -1573,13 +1748,13 @@ body {
     top: 0;
     bottom: 0;
     width: 2px;
-    background: var(--border);
+    background: linear-gradient(to bottom, var(--gradient-start), var(--gradient-end));
 }
 
 .timeline-item {
     position: relative;
-    padding-left: 32px;
-    padding-bottom: 20px;
+    padding-left: 36px;
+    padding-bottom: 28px;
 }
 
 .timeline-item:last-child {
@@ -1612,18 +1787,6 @@ body {
     top: 4px;
 }
 
-.timeline-content {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 20px 24px;
-    transition: border-color 0.2s ease;
-}
-
-.timeline-item:hover .timeline-content {
-    border-color: var(--border-hover);
-}
-
 .timeline-item.highlight .timeline-content {
     border-left: 3px solid var(--accent);
 }
@@ -1637,8 +1800,8 @@ body {
 }
 
 .timeline-title {
-    font-size: 1.1rem;
-    font-weight: 600;
+    font-size: 1.25rem;
+    font-weight: 700;
     color: var(--text-primary);
 }
 
@@ -1653,14 +1816,14 @@ body {
 
 .timeline-role {
     color: var(--accent);
-    font-weight: 500;
+    font-weight: 600;
     margin-bottom: 12px;
 }
 
 .timeline-description {
     color: var(--text-secondary);
-    font-size: 0.95rem;
-    line-height: 1.7;
+    font-size: 0.9rem;
+    line-height: 1.65;
     margin-bottom: 16px;
 }
 
@@ -1699,15 +1862,17 @@ body {
 }
 
 .timeline-note {
-    margin: 12px 0;
-    padding: 4px 0 4px 14px;
-    border-left: 2px solid var(--border-hover);
+    margin: 16px 0;
+    padding: 14px 16px;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-light);
+    border-radius: 0 8px 8px 0;
 }
 
 .timeline-note p {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--text-secondary);
-    line-height: 1.7;
+    line-height: 1.65;
     margin: 0;
 }
 
@@ -1716,17 +1881,18 @@ body {
 }
 
 .timeline-company-desc {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--text-muted);
     font-style: italic;
     margin: 4px 0 12px 0;
+    line-height: 1.65;
 }
 
 .timeline-responsibilities {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--text-secondary);
     margin: 12px 0;
-    line-height: 1.6;
+    line-height: 1.65;
 }
 
 .timeline-responsibilities strong {
@@ -1738,7 +1904,7 @@ body {
     gap: 20px;
     flex-wrap: wrap;
     margin: 12px 0;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     color: var(--text-muted);
 }
 
@@ -1784,7 +1950,7 @@ body {
     display: inline-block;
     padding: 2px 10px;
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-radius: 6px;
     color: var(--accent);
     text-decoration: none;
     font-size: 0.8rem;
@@ -1818,50 +1984,24 @@ body {
 /* ===================================
    Contact Section
    =================================== */
+.contact-panel {
+    margin-top: 32px;
+    padding: 28px;
+    background: var(--accent-light);
+    border: 1px solid var(--blue-bg);
+    border-radius: 16px;
+}
+
 .contact-intro {
     max-width: 720px;
     color: var(--text-secondary);
-    margin-bottom: 20px;
+    margin-bottom: 24px;
 }
 
 .contact-links {
-    max-width: 420px;
-    border-top: 1px solid var(--border);
-}
-
-.contact-link {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
-    text-decoration: none;
-    transition: border-color 0.2s ease, color 0.2s ease;
-}
-
-.contact-link:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-}
-
-.contact-link.pdf-download {
-    cursor: pointer;
-    font-family: inherit;
-    font-size: inherit;
-}
-
-.contact-link.pdf-download:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-}
-
-.contact-link svg {
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
 }
 
 .contact-availability {
@@ -1894,33 +2034,22 @@ body {
 .manager-highlights-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
-    margin-bottom: 16px;
-}
-
-.manager-highlight-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 20px;
-    transition: border-color 0.2s ease;
-}
-
-.manager-highlight-card:hover {
-    border-color: var(--accent);
+    gap: 24px;
+    margin-bottom: 24px;
 }
 
 .manager-highlight-value {
-    font-family: var(--font-mono);
-    font-size: 1.5rem;
-    font-weight: 500;
+    font-family: inherit;
+    font-size: 2.25rem;
+    font-weight: 800;
     color: var(--accent);
     line-height: 1.2;
-    margin: 6px 0 4px;
+    margin: 14px 0 4px;
+    letter-spacing: -0.02em;
 }
 
 .manager-highlight-label {
-    font-size: 0.95rem;
+    font-size: 1rem;
     font-weight: 600;
     color: var(--text-primary);
 }
@@ -1936,36 +2065,24 @@ body {
 .manager-capabilities-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-    margin-bottom: 16px;
-}
-
-.manager-capability-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 20px;
-    transition: border-color 0.2s ease;
-}
-
-.manager-capability-card:hover {
-    border-color: var(--accent);
+    gap: 24px;
+    margin-bottom: 24px;
 }
 
 .capability-title {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 1.05rem;
-    font-weight: 600;
+    gap: 12px;
+    font-size: 1.125rem;
+    font-weight: 700;
     color: var(--text-primary);
-    margin-bottom: 8px;
+    margin-bottom: 12px;
 }
 
 .capability-description {
     font-size: 0.9rem;
     color: var(--text-secondary);
-    line-height: 1.6;
+    line-height: 1.65;
     margin-bottom: 12px;
 }
 
@@ -1973,12 +2090,12 @@ body {
     margin: 0 0 12px;
     padding-left: 18px;
     color: var(--text-secondary);
-    font-size: 0.85rem;
+    font-size: 0.9rem;
 }
 
 .capability-highlights li {
     margin-bottom: 6px;
-    line-height: 1.5;
+    line-height: 1.65;
 }
 
 .capability-metrics {
@@ -1991,15 +2108,15 @@ body {
 .manager-two-column {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-bottom: 16px;
+    gap: 24px;
+    margin-bottom: 24px;
 }
 
 .subsection-title {
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-size: 1.25rem;
+    font-weight: 700;
     color: var(--text-primary);
-    margin-bottom: 14px;
+    margin-bottom: 18px;
 }
 
 /* Leadership Style */
@@ -2027,13 +2144,13 @@ body {
 .soft-skills-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 20px 24px;
+    gap: 24px;
 }
 
 .soft-skill-item {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
+    gap: 14px;
 }
 
 .skill-name {
@@ -2068,36 +2185,44 @@ body {
 }
 
 /* Business Impact */
-.leadership-style-section,
-.soft-skills-section,
+/* 페이지에서 하나뿐인 색 블록. 두 테마 모두 흰 글자가 읽히는 진한 색을 쓴다 */
 .business-impact-section {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 20px 24px;
+    padding: 28px;
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    border-radius: 12px;
+    box-shadow: var(--card-shadow-hover);
+    color: white;
+}
+
+.business-impact-section .subsection-title {
+    color: white;
 }
 
 .impact-numbers {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 16px 24px;
-    margin-bottom: 16px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.impact-number {
+    padding: 14px 16px;
+    background: rgba(15, 23, 42, 0.18);
+    border-radius: 8px;
 }
 
 .impact-number .number {
     display: block;
-    font-family: var(--font-mono);
-    font-size: 1.5rem;
-    font-weight: 500;
-    color: var(--accent);
+    font-family: inherit;
+    font-size: 2rem;
+    font-weight: 800;
+    color: white;
     line-height: 1.2;
 }
 
 .impact-number .label {
     font-size: 0.85rem;
-    color: var(--text-secondary);
+    color: white;
 }
 
 .impact-highlights {
@@ -2109,16 +2234,16 @@ body {
 .impact-highlights li {
     padding: 4px 0 4px 22px;
     position: relative;
-    color: var(--text-secondary);
+    color: white;
     font-size: 0.9rem;
-    line-height: 1.5;
+    line-height: 1.65;
 }
 
 .impact-highlights li::before {
     content: "✓";
     position: absolute;
     left: 0;
-    color: var(--accent);
+    color: white;
 }
 
 /* Management Projects */
@@ -2324,7 +2449,7 @@ body {
     }
 
     .section-title {
-        font-size: 1.5rem;
+        font-size: 1.75rem;
     }
 
     .projects-grid {
@@ -2359,13 +2484,7 @@ body {
     }
 
     .section {
-        padding: 48px 0;
-    }
-
-    .expertise-category,
-    .project-card,
-    .timeline-content {
-        padding: 16px;
+        padding: 56px 0;
     }
 
     .language-grid {
@@ -2514,7 +2633,7 @@ body {
     background: var(--accent);
     color: var(--bg-primary);
     border: none;
-    border-radius: 8px;
+    border-radius: 12px;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -2587,6 +2706,15 @@ body {
     .section-title,
     .project-title,
     .timeline-title {
+        color: black !important;
+        -webkit-text-fill-color: black !important;
+        background: none !important;
+    }
+
+    /* 배경색이 인쇄되지 않아도 흰 글자가 사라지지 않게 한다 */
+    .business-impact-section,
+    .business-impact-section * {
+        background: none !important;
         color: black !important;
     }
 
@@ -2953,13 +3081,6 @@ body {
     margin-top: 32px;
 }
 
-.education-item {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 16px 20px;
-}
-
 .education-header {
     display: flex;
     justify-content: space-between;
@@ -2970,8 +3091,8 @@ body {
 
 .education-institution {
     margin: 0;
-    font-size: 1.1rem;
-    font-weight: 600;
+    font-size: 1.125rem;
+    font-weight: 700;
     color: var(--text-primary, #111827);
 }
 
@@ -2984,7 +3105,7 @@ body {
 
 .education-degree {
     margin: 6px 0 0;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--text-primary, #111827);
 }
 
@@ -3231,8 +3352,8 @@ body {
 
 /* Catalog support notes and source links remain readable in narrow cards. */
 .opensource-group { margin-top: 1.5rem; }
-.opensource-group .projects-subtitle { font-size: 1rem; margin-bottom: 12px; }
-.project-status { font-size: 0.875rem; color: var(--text-secondary); margin: 0 0 0.5rem; }
+.opensource-group .projects-subtitle { font-size: 1.125rem; margin-bottom: 14px; }
+.project-status { font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 0.5rem; }
 .project-sources { padding-left: 1.25rem; margin: 0.75rem 0; }
 .project-sources li { margin-bottom: 0.5rem; overflow-wrap: anywhere; }
 .project-sources a { color: var(--accent); text-decoration: underline; }
