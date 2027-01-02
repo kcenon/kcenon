@@ -9,7 +9,7 @@ function initializePortfolio() {
         console.warn('PortfolioComponents not found. Make sure components/components.js is loaded.');
         return;
     }
-    const { renderProjects, renderTestimonials, renderCareer, renderExpertise, renderLifecycleDetails, renderGmpReadiness, renderManager, renderEducation, renderCompensation } = components;
+    const { renderProjects, renderTestimonials, renderCareer, renderExpertise, renderLifecycleDetails, renderGmpReadiness, renderManager, renderEducation, renderCompensation, renderCareerBand } = components;
 
     // Get data loaded by data/data.js (fetches JSON files into window.PortfolioData)
     const data = window.PortfolioData;
@@ -34,6 +34,9 @@ function initializePortfolio() {
     if (data.career) {
         const careerContainer = document.getElementById('career-container');
         if (careerContainer) renderCareer(data.career, careerContainer);
+
+        const careerBand = document.getElementById('career-band');
+        if (careerBand) renderCareerBand(data.career, careerBand);
     }
 
     if (data.testimonials) {
@@ -335,21 +338,6 @@ function updateMetaForLanguage(lang) {
     }
 }
 
-function reorderStaticSections() {
-    const lifecycle = document.getElementById('lifecycle');
-    if (!lifecycle) return;
-
-    // Place the regulated delivery section after Leadership and before Testimonials
-    const testimonials = document.getElementById('testimonials');
-    if (testimonials?.parentNode) {
-        testimonials.parentNode.insertBefore(lifecycle, testimonials);
-        return;
-    }
-
-    const manager = document.getElementById('manager');
-    manager?.after?.(lifecycle);
-}
-
 function setLanguage(lang) {
     currentLang = lang;
     localStorage.setItem('lang', lang);
@@ -386,7 +374,6 @@ function setLanguage(lang) {
     });
 
     updateMetaForLanguage(lang);
-    reorderStaticSections();
 
     // Re-render dynamic content
     if (window.PortfolioData && window.PortfolioComponents) {
@@ -561,15 +548,14 @@ if (nav) {
 
 const style = document.createElement('style');
 style.textContent = `
-    .animate-on-scroll {
+    .animate-on-scroll:not(.visible) {
         opacity: 0;
         transform: translateY(30px);
-        transition: opacity 0.6s ease, transform 0.6s ease;
     }
 
+    /* transform은 지정하지 않아야 카드의 hover 효과를 덮어쓰지 않는다 */
     .animate-on-scroll.visible {
-        opacity: 1;
-        transform: translateY(0);
+        transition: opacity 0.6s ease, transform 0.3s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .nav-links a.active {
