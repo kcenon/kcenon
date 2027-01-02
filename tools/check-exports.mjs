@@ -1,4 +1,4 @@
-/** Semantic checks for project content shared by PDF, DOCX, and canvas preview, plus theme, pagination, and style checks. */
+/** Semantic checks for project content shared by PDF, DOCX, and canvas preview, plus theme, pagination, style, and quick export checks. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -193,3 +193,64 @@ for (const [role, style] of [['section', 'Heading1'], ['subsection', 'Heading2']
     `DOCX ${role} heading is missing from the navigation pane`);
 }
 console.log('PASS: DOCX declares fonts, language, and heading styles');
+
+// ── Quick export ──────────────────────────────────────────────────────────
+// The quick export buttons must export what the options dialog exports when
+// it is opened and confirmed without a change.
+const store = new Map();
+const admin = vm.createContext({
+  window: {}, document: { addEventListener() {} },
+  localStorage: { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, String(value)) }
+});
+for (const file of ['utils/theme-config.js', 'utils/style-manager.js', 'utils/section-order-manager.js', 'admin.js']) {
+  vm.runInContext(fs.readFileSync(path.join(root, 'portfolio/admin', file), 'utf8'), admin);
+}
+const app = Object.create(vm.runInContext('AdminApp', admin).prototype);
+// The editor language is English, so an export that follows it shows up.
+Object.assign(app, { data, currentLang: 'en', showExportProgress() {}, hideExportProgress() {}, showToast() {} });
+const exported = async (format, ...args) => {
+  let options;
+  const exporter = async (_, received) => { options = received; return { filename: received.filename }; };
+  admin.window.PDFExporter = { isAvailable: () => true, generatePDF: exporter };
+  admin.window.DOCXExporter = { isAvailable: () => true, generateDOCX: exporter };
+  await (format === 'pdf' ? app.exportPDF(...args) : app.exportDOCX(...args));
+  return JSON.parse(JSON.stringify(options));
+};
+const allSections = ['expertise', 'manager', 'projects', 'career', 'education', 'testimonials'];
+
+assert.deepEqual(await exported('pdf'), {
+  sections: allSections, filename: 'portfolio_ko.pdf', author: '신동철', theme: 'executive', themeOverrides: null,
+  includeCoverLetter: false, includeCompensation: false, personalInfoFields: [],
+  pageBreakBetweenSections: false, language: 'ko'
+}, 'Quick export without saved preferences differs from the unchanged dialog');
+
+const fieldIds = data.profile.fields.map(field => field.id);
+assert(fieldIds.length >= 2, 'profile.json needs two fields for the personal info check');
+for (const [key, value] of Object.entries({
+  portfolioExportTheme: 'minimal', portfolioExportLanguage: 'en', 'export-include-cover-letter': 'true',
+  'export-page-break-sections': 'true', 'export-include-compensation': 'true',
+  'export-personal-info-fields': JSON.stringify(['removed-field', fieldIds.at(-1), fieldIds[0]]),
+  'export-section-order': JSON.stringify([
+    { id: 'career', included: true }, { id: 'projects', included: false }, { id: 'removed-section', included: true }
+  ])
+})) store.set(key, value);
+const savedSections = ['career', 'expertise', 'manager', 'education', 'testimonials'];
+const savedOptions = {
+  sections: savedSections, filename: 'portfolio_en.docx', author: 'Dongcheol Shin', theme: 'minimal', themeOverrides: null,
+  includeCoverLetter: true, includeCompensation: false, personalInfoFields: [fieldIds[0], fieldIds.at(-1)],
+  pageBreakBetweenSections: true, language: 'en'
+};
+assert.deepEqual(await exported('docx'), savedOptions, 'Quick export ignores a saved export preference');
+admin.window.PortfolioData = { compensation: {} };
+assert.deepEqual(await exported('docx'), { ...savedOptions, includeCompensation: true, sections: [...savedSections, 'compensation'] },
+  'Quick export leaves out the saved compensation section although its data is loaded');
+
+store.set('portfolioExportTheme', 'removed-theme');
+assert.equal((await exported('pdf')).theme, admin.window.StyleManager.getAllThemes()[0].id,
+  'Quick export passes on a theme the dialog no longer offers');
+assert.deepEqual(await exported('pdf', { theme: 'creative', filename: 'custom_ko.pdf', language: 'ko' }),
+  { ...savedOptions, includeCompensation: true, sections: [...savedSections, 'compensation'],
+    theme: 'creative', filename: 'custom_ko.pdf', language: 'ko' },
+  'Saved preferences override what the dialog passes');
+console.log('PASS: quick export follows the saved export preferences');
+

@@ -34,6 +34,18 @@
             "en": "Release cadence"
           },
           "positive": true
+        },
+        {
+          "value": "10x",
+          "label": {
+            "ko": "동일 환경에서 한 번에 처리 가능한 작업",
+            "en": "Jobs processed at once in the same environment"
+          },
+          "change": {
+            "ko": "기존 구성 대비",
+            "en": "vs. the previous design"
+          },
+          "positive": true
         }
       ],
       "tags": [
@@ -60,11 +72,13 @@
         },
         "challenges": {
           "ko": [
+            "마이크로서비스 하나가 작업을 하나씩 순서대로 처리하고, EC2 한 대에서 동시에 운영 가능한 마이크로서비스도 몇 개뿐이던 기존 구성",
             "저지연 대량 작업(Job) 처리와 안정적인 큐잉",
             "다수 서비스 간 의존성/버전 관리",
             "무중단 배포와 빠른 릴리즈 사이클 유지"
           ],
           "en": [
+            "The previous design: each microservice handled one job at a time, and only a few microservices could run at once on a single EC2 instance",
             "Low-latency high-throughput job processing with reliable queuing",
             "Dependency/version management across many services",
             "Maintaining zero-downtime deployments with fast release cadence"
@@ -72,11 +86,13 @@
         },
         "solutions": {
           "ko": [
+            "재설계와 구현으로 마이크로서비스 하나당 처리 속도와 동시에 운영 가능한 수를 함께 높여, 한 번에 처리 가능한 작업을 기존 대비 10배로 확대",
             "RabbitMQ 라우팅/재시도/Dead-letter 기반 메시지 흐름 설계",
             "관측성(Tracing/metrics/logging) 기반 병목 분석과 운영 안정화",
             "자동화된 CI/CD로 배포 표준화 및 롤백 가능한 릴리즈 프로세스 구축"
           ],
           "en": [
+            "Redesigned and reimplemented the services to raise both the processing speed of each microservice and the number that can run at once, handling 10x as many jobs at once as before",
             "Designed message flows with RabbitMQ routing/retry/dead-letter patterns",
             "Stabilized operations with observability (tracing/metrics/logging) and bottleneck analysis",
             "Standardized deploys and rollback-safe releases via automated CI/CD"
@@ -85,12 +101,12 @@
         "achievements": {
           "ko": [
             "Zero-downtime 배포 체계 구축",
-            "서비스 확장성 10배 향상",
+            "동일 환경에서 한 번에 처리 가능한 작업 수 기존 구성 대비 10배",
             "모니터링 및 알림 시스템 구축"
           ],
           "en": [
             "Established zero-downtime deployment system",
-            "Achieved 10x service scalability improvement",
+            "10x as many jobs processed at once in the same environment as the previous design",
             "Built monitoring and alerting system"
           ]
         }
@@ -118,25 +134,39 @@
         {
           "value": "15 MB/s",
           "label": {
-            "ko": "압축 기준 raw-equivalent 전송량 @100Mbps",
-            "en": "Raw-equivalent throughput (with compression) @100Mbps"
+            "ko": "100Mbps 회선 실효 전송량",
+            "en": "Effective throughput on a 100 Mbps link"
           },
           "change": {
-            "ko": "12.5 MB/s(이론치) 대비",
-            "en": "vs 12.5 MB/s theoretical"
+            "ko": "회선 상한 12.5 MB/s 초과",
+            "en": "above the 12.5 MB/s line rate"
           },
           "positive": true
         },
         {
           "value": "25 ms",
           "label": {
-            "ko": "엔드-투-엔드 레이턴시",
-            "en": "End-to-end latency"
+            "ko": "영상 한 장의 전송 요청부터 수신 완료까지",
+            "en": "Per image, from transfer request to reception complete"
           },
-          "change": "-50%",
+          "change": {
+            "ko": "이전 대비 -50%",
+            "en": "-50% vs. previous"
+          },
           "positive": true
+        },
+        {
+          "value": "≤3%",
+          "label": {
+            "ko": "코어당 CPU 사용률",
+            "en": "CPU usage per core"
+          }
         }
       ],
+      "metricsNote": {
+        "ko": "세 수치 모두 같은 부하 테스트 기준: 수백 KB 영상 파일 다수(합계 1GB 이상)를 2곳 이상의 PC에 동시 전송, 실시간 압축·해제 포함",
+        "en": "All three from the same load test: many image files of a few hundred KB each (1 GB or more in total) sent to two or more PCs at once, with real-time compression and decompression"
+      },
       "tags": [
         "C++14",
         "C#",
@@ -146,6 +176,7 @@
         "ISO 13485",
         "IEC 62304",
         "DCMTK",
+        "LZ4",
         "PACS"
       ],
       "expanded": {
@@ -164,24 +195,34 @@
         "challenges": {
           "ko": [
             "대용량 의료 영상 실시간 처리 (CT 볼륨 데이터 1GB+)",
+            "저속 회선(100Mbps) 환경에서 영상 전송 지연으로 인한 사용자 불만 (당시 가장 큰 문제)",
+            "비압축 영상을 실시간 압축·해제하며 전송하면서 CPU 사용률과 요청부터 수신 완료까지의 지연을 최소화",
             "레거시 모놀리식 시스템의 마이크로서비스 전환",
             "다양한 모달리티 장비와의 DICOM 호환성 확보"
           ],
           "en": [
             "Real-time processing of large medical images (CT volume data 1GB+)",
+            "User complaints about image transfer delay on slow (100 Mbps) links, the biggest problem at the time",
+            "Transferring uncompressed images with real-time compression and decompression while minimizing CPU usage and the latency from request to reception complete",
             "Migration from legacy monolithic system to microservices",
             "Ensuring DICOM compatibility with various modality equipment"
           ]
         },
         "solutions": {
           "ko": [
-            "비동기 I/O 및 멀티스레드 파이프라인으로 처리량 2배 향상",
+            "비동기 I/O와 여러 코어에 부하를 분산하는 멀티스레드 파이프라인에 LZ4 기반 실시간 무손실 압축·해제를 결합해 회선 상한을 넘는 전송량 확보",
+            "스레드 풀과 작업 큐(job queue)로 동시성을 제어하고, 낮은 CPU 사용률을 유지하면서 전송 중에도 마이크로초 단위 로그를 실시간 기록",
+            "수백 KB 영상 파일 다수(합계 1GB 이상)를 2곳 이상의 PC에 동시 전송하는 부하 테스트에서 실효 전송량 15 MB/s(전체 전송 용량 ÷ 소요 시간), 영상 한 장당 요청부터 수신 완료까지 25 ms, 코어당 CPU 사용률 3% 이하 확인 (이전 대비 처리량 2배, 지연 50% 감소)",
+            "기가비트 회선에서도 개선 효과가 일정하게 유지되는 것을 확인",
             "PostgreSQL 분산 데이터 저장소 설계 및 Database Gateway 구축",
             "Database Gateway를 통한 데이터 암호화/복호화 및 네트워크 전체 시스템 자동 상태 동기화",
             "DCMTK 라이브러리 커스터마이징으로 호환성 문제 해결"
           ],
           "en": [
-            "Achieved 2x throughput improvement with async I/O and multi-threaded pipeline",
+            "Combined async I/O and a multi-threaded pipeline that spreads the load across cores with LZ4-based real-time lossless compression and decompression to exceed the line rate",
+            "Controlled concurrency with a thread pool and a job queue, and recorded microsecond-resolution logs in real time during transfers while keeping CPU usage low",
+            "In a load test that sent many image files of a few hundred KB each (1 GB or more in total) to two or more PCs at once: 15 MB/s effective throughput (total size transferred over elapsed time), 25 ms per image from transfer request to reception complete, and CPU usage at or below 3% per core (2x throughput and 50% lower latency vs. previous)",
+            "Confirmed that the improvement holds consistently on gigabit links as well",
             "Designed PostgreSQL distributed data store and built Database Gateway",
             "Implemented data encryption/decryption and automatic system state sync via Database Gateway",
             "Resolved compatibility issues by customizing DCMTK library"
@@ -209,17 +250,21 @@
         "core-dev"
       ],
       "description": {
-        "ko": "삼성전자 CT/MR 제품을 위한 <strong>DICOM 소프트웨어 플랫폼</strong> 개발. 데이터베이스 서버와 PACS 네트워크 서버(C-STORE/C-FIND/C-MOVE)의 클래스 계층 구조를 설계하고, 처리량 <strong>2배 향상</strong> 달성.",
-        "en": "Developed <strong>DICOM software platform</strong> for Samsung CT/MR products. Designed class hierarchy for database server and PACS network server (C-STORE/C-FIND/C-MOVE), achieving <strong>2x throughput improvement</strong>."
+        "ko": "삼성전자 CT/MR 제품을 위한 <strong>DICOM 소프트웨어 플랫폼</strong> 개발. 데이터베이스 서버와 PACS 네트워크 서버(C-STORE/C-FIND/C-MOVE)의 클래스 계층 구조를 설계하고, 당시 경쟁사 시스템 평균으로 정해진 파일 처리 요구사항의 <strong>2배 이상</strong>을 처리하는 PACS 서버 구현.",
+        "en": "Developed <strong>DICOM software platform</strong> for Samsung CT/MR products. Designed class hierarchy for database server and PACS network server (C-STORE/C-FIND/C-MOVE), and built a PACS server that handles <strong>2x or more</strong> of the required file throughput, which was set at the average of competing systems at the time."
       },
       "metrics": [
         {
-          "value": "2x",
+          "value": "2x+",
           "label": {
-            "ko": "PACS 처리량 향상",
-            "en": "PACS throughput improvement"
+            "ko": "PACS 서버 파일 처리량",
+            "en": "PACS server file throughput"
           },
-          "positive": true
+          "positive": true,
+          "change": {
+            "ko": "요구사항(당시 경쟁사 시스템 평균) 대비",
+            "en": "vs. the requirement (average of competing systems at the time)"
+          }
         }
       ],
       "tags": [
@@ -247,12 +292,12 @@
         "challenges": {
           "ko": [
             "대용량 CT/MR 영상 데이터의 고속 저장 및 검색",
-            "기존 PACS 시스템 대비 성능 2배 향상 요구사항",
+            "PACS 서버의 파일 처리 성능 요구사항 (당시 경쟁사 시스템들의 평균)",
             "다양한 DICOM Conformance 요구사항 충족"
           ],
           "en": [
             "High-speed storage and retrieval of large CT/MR image data",
-            "Requirement for 2x performance improvement over existing PACS system",
+            "File processing performance requirement for the PACS server (the average of competing systems at the time)",
             "Meeting various DICOM Conformance requirements"
           ]
         },
@@ -296,8 +341,8 @@
         "qa-doc"
       ],
       "description": {
-        "ko": "고속 파일 다운로드 시스템. 마이크로서비스 아키텍처 및 스레드 풀 설계. ISO 13485 문서 작성.",
-        "en": "High-speed file download system. Designed microservices architecture and thread pool. Authored ISO 13485 documents."
+        "ko": "SMARTDent v3에 앞서 기존 프로그램의 Add-on 형태로 만든 파일 전송 속도 개선 프로젝트이자 프로토타입. 마이크로서비스 아키텍처 및 스레드 풀 설계. ISO 13485 문서 작성.",
+        "en": "File transfer speed improvement project built as an add-on to the existing program, and a prototype ahead of SMARTDent v3. Designed microservices architecture and thread pool. Authored ISO 13485 documents."
       },
       "tags": [
         "C++14",
@@ -321,14 +366,24 @@
         },
         "challenges": {
           "ko": [
-            "동기 전송 방식의 시간 손실을 비동기 파이프라인으로 해결하여 다중 파일 전송 속도 10배 향상",
+            "동기 전송 방식에서 생기는 시간 손실",
             "대용량 의료 영상 파일의 네트워크 전송 최적화",
             "불안정한 네트워크 환경에서의 재시도 로직"
           ],
           "en": [
-            "Achieved 10x multi-file transfer speed by replacing synchronous with async pipeline",
+            "Time lost to synchronous transfer",
             "Optimized network transfer of large medical image files",
             "Retry logic for unstable network environments"
+          ]
+        },
+        "solutions": {
+          "ko": [
+            "동기 전송을 비동기 파이프라인으로 바꿔 다중 파일 전송 속도 10배 향상",
+            "스레드 풀과 작업 큐(job queue)로 동시성을 제어하고, 낮은 CPU 사용률을 유지하면서 전송 중에도 마이크로초 단위 로그를 실시간 기록"
+          ],
+          "en": [
+            "Replaced synchronous transfer with an async pipeline, achieving 10x multi-file transfer speed",
+            "Controlled concurrency with a thread pool and a job queue, and recorded microsecond-resolution logs in real time during transfers while keeping CPU usage low"
           ]
         }
       }

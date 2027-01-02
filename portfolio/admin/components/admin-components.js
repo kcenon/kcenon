@@ -152,6 +152,7 @@ const AdminComponents = {
             </div>
           `;
         }).join('')}
+        ${data.metricsNote ? `<div class="preview-metrics-note">${FormFields.escapeHtml(FormFields.getText(data.metricsNote) || '')}</div>` : ''}
       </div>
     ` : '';
 

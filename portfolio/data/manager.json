@@ -405,12 +405,12 @@
         "ko": [
           "Zero-downtime 배포",
           "Daily Release 확립",
-          "확장성 10배 향상"
+          "한 번에 처리 가능한 작업 10배"
         ],
         "en": [
           "Zero-downtime deployment",
           "Daily Release cycle",
-          "10x scalability"
+          "10x jobs processed at once"
         ]
       }
     }

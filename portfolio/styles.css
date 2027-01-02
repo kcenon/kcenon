@@ -1583,6 +1583,7 @@ body {
 .metric-label {
     font-size: 0.75rem;
     color: var(--text-secondary);
+    word-break: keep-all;
 }
 
 .metric-change {
@@ -1597,6 +1598,18 @@ body {
 .metric-change.negative {
     background: rgba(239, 68, 68, 0.15);
     color: #ef4444;
+}
+
+/* Conditions shared by the metrics above it */
+.metrics-note {
+    flex-basis: 100%;
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    word-break: keep-all;
 }
 
 /* Expand Button */
@@ -1704,11 +1717,26 @@ body {
         gap: 6px;
     }
 
+    /* Value on the left; label and change stacked in the column to its
+       right. A long label wraps in that column instead of squeezing the
+       value into two lines. */
     .metric {
-        flex-direction: row;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: 12px;
         align-items: baseline;
-        justify-content: space-between;
         width: 100%;
+    }
+
+    .metric-value {
+        grid-row: 1 / span 2;
+        white-space: nowrap;
+    }
+
+    .metric-label,
+    .metric-change {
+        grid-column: 2;
+        text-align: right;
     }
 }
 

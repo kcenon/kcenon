@@ -61,8 +61,8 @@
           "en": "**Regulatory Process Expertise**: Established company-wide **IEC 62304 Class B/C** software lifecycle. Authored **1,200+ pages of SRS/SDS**. Wrote FDA 510(k) Submission Package technical sections and **directly handled auditor Q&A**. Built requirements↔design↔test traceability matrices, achieving certifications for 10+ projects."
         },
         {
-          "ko": "**의료영상 시스템 아키텍처**: Ray에서 12년간 **PACS 서버, DICOM 뷰어, 2D 교정 시뮬레이션** 설계·구축. 삼성전자 CT/MR용 DICOM 플랫폼을 백지 상태에서 설계 (0→1), **처리량 2배 향상** 달성. C-STORE/C-FIND/C-MOVE 프로토콜 구현, DCMTK 기반 클래스 계층 설계.",
-          "en": "**Medical Imaging System Architecture**: Designed and built **PACS server, DICOM viewer, 2D orthodontic simulation** for 12 years at Ray. Designed DICOM platform for Samsung CT/MR from scratch (0→1), achieving **2x throughput improvement**. Implemented C-STORE/C-FIND/C-MOVE protocols, designed class hierarchy based on DCMTK."
+          "ko": "**의료영상 시스템 아키텍처**: Ray에서 12년간 **PACS 서버, DICOM 뷰어, 2D 교정 시뮬레이션** 설계·구축. 삼성전자 CT/MR용 DICOM 플랫폼을 백지 상태에서 설계 (0→1), 당시 경쟁사 시스템 평균이던 파일 처리 요구사항 대비 **2배 이상의 처리량** 달성. C-STORE/C-FIND/C-MOVE 프로토콜 구현, DCMTK 기반 클래스 계층 설계.",
+          "en": "**Medical Imaging System Architecture**: Designed and built **PACS server, DICOM viewer, 2D orthodontic simulation** for 12 years at Ray. Designed DICOM platform for Samsung CT/MR from scratch (0→1), achieving **2x or more of the required file throughput**, which was the average of competing systems at the time. Implemented C-STORE/C-FIND/C-MOVE protocols, designed class hierarchy based on DCMTK."
         },
         {
           "ko": "**성능 & 안정성**: 마이크로서비스 전환으로 **레이턴시 50→25ms (50% 감소)**. 실시간 압축/직렬화로 100Mbps 네트워크에서 **15MB/s 실효 전송량** 달성 (이론값 12.5MB/s 초과). Database Gateway 패턴으로 분산 노드 간 데이터 일관성 보장, 네트워크 전체 시스템 상태 자동 동기화.",
