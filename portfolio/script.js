@@ -9,7 +9,7 @@ function initializePortfolio() {
         console.warn('PortfolioComponents not found. Make sure components/components.js is loaded.');
         return;
     }
-    const { renderProjects, renderTestimonials, renderCareer, renderExpertise, renderLifecycleDetails, renderGmpReadiness, renderManager, renderEducation, renderCompensation } = components;
+    const { renderProjects, renderTestimonials, renderCareer, renderExpertise, renderLifecycleDetails, renderGmpReadiness, renderManager, renderEducation, renderCompensation, renderCareerBand } = components;
 
     // Get data loaded by data/data.js (fetches JSON files into window.PortfolioData)
     const data = window.PortfolioData;
@@ -34,6 +34,9 @@ function initializePortfolio() {
     if (data.career) {
         const careerContainer = document.getElementById('career-container');
         if (careerContainer) renderCareer(data.career, careerContainer);
+
+        const careerBand = document.getElementById('career-band');
+        if (careerBand) renderCareerBand(data.career, careerBand);
     }
 
     if (data.testimonials) {

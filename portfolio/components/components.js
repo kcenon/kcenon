@@ -283,18 +283,49 @@ function renderOpenSourceCard(project) {
 }
 
 // Group the catalog by its localized domain labels; data order determines display order.
-function renderOpenSourceGroups(projects) {
+function groupOpenSource(projects) {
     const groups = new Map();
     projects.forEach(project => {
         const title = _getText(project.group) || 'Open Source';
         if (!groups.has(title)) groups.set(title, []);
         groups.get(title).push(project);
     });
-    return Array.from(groups, ([title, entries], index) => `
+    return Array.from(groups);
+}
+
+function renderOpenSourceGroups(projects) {
+    return groupOpenSource(projects).map(([title, entries], index) => `
         <div class="opensource-group ${_toneClass(index)}">
             <h4 class="projects-subtitle">${_esc(title)}</h4>
             <div class="projects-grid">${entries.map(renderOpenSourceCard).join('')}</div>
         </div>`).join('');
+}
+
+const AllRepositoriesLink = {
+    url: 'https://github.com/kcenon?tab=repositories',
+    label: { ko: '전체 공개 저장소 보기', en: 'View all public repositories' }
+};
+
+// 저장소 지도: 루트 → 그룹 → 저장소. 색조 순서는 renderOpenSourceGroups의 카드와 같다.
+function renderRepositoryMap(projects) {
+    return `
+        <div class="repo-map viz-card">
+            <a href="${AllRepositoriesLink.url}" target="_blank" rel="noopener noreferrer" class="repo-map-root">
+                ${Icons.github}
+                <span>${_getText(AllRepositoriesLink.label)}</span>
+            </a>
+            <ul class="repo-map-groups">
+                ${groupOpenSource(projects).map(([title, entries], index) => `
+                    <li class="repo-map-group ${_toneClass(index)}">
+                        <span class="repo-map-node">${_esc(title)}</span>
+                        <ul class="repo-map-repos">
+                            ${entries.map(project => `<li><a href="#project-${_esc(project.id)}" class="repo-map-repo">${_esc(_getText(project.title))}</a></li>`).join('')}
+                        </ul>
+                    </li>
+                `).join('')}
+            </ul>
+        </div>
+    `;
 }
 
 // Render all projects with filter tabs
@@ -338,11 +369,12 @@ function renderProjects(data, container) {
                     ? 'AI 개발 자동화, 의료영상과 연동, C++ 시스템 라이브러리. 공통 인터페이스를 기반으로 실행·통신·데이터·관측성을 구성하고 vcpkg 레지스트리로 연결합니다. 프로젝트별 지원 범위는 문서를 확인하세요.'
                     : 'AI-assisted development, medical imaging and integration, and C++ systems libraries. Shared interfaces connect execution, communication, data, and observability through a vcpkg registry. Consult each project’s documentation for its support scope.'}
             </p>
+            ${renderRepositoryMap(data.openSource)}
             ${renderOpenSourceGroups(data.openSource)}
             <div class="opensource-cta">
-                <a href="https://github.com/kcenon?tab=repositories" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                <a href="${AllRepositoriesLink.url}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
                     ${Icons.github}
-                    ${lang === 'ko' ? '전체 공개 저장소 보기' : 'View all public repositories'}
+                    ${_getText(AllRepositoriesLink.label)}
                 </a>
             </div>
         </div>
@@ -372,6 +404,7 @@ function renderProjects(data, container) {
         </div>
     `;
     container.innerHTML = html;
+    initializeCardLinks(container, '.repo-map-repo');
 
     // Initialize filter tabs
     initializeProjectFilters(container);
@@ -454,6 +487,264 @@ function renderTestimonials(data, container) {
     container.innerHTML = html;
 }
 
+// =============================================
+// Charts
+// =============================================
+
+// 카드로 이동하는 내부 링크의 공통 동작: 가려진 카드를 드러내고 가운데로 스크롤한 뒤 잠깐 강조한다.
+function initializeCardLinks(container, selector) {
+    container.querySelectorAll(selector).forEach(link => {
+        link.addEventListener('click', (e) => {
+            const card = document.getElementById(link.getAttribute('href').slice(1));
+            if (!card) return;
+            e.preventDefault();
+            // 필터로 숨겨진 분류의 카드면 전체 보기로 되돌린다
+            if (card.closest('.project-category.hidden')) {
+                document.querySelector('.filter-tab[data-filter="all"]')?.click();
+            }
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            card.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'center' });
+            card.classList.add('highlight-flash');
+            setTimeout(() => card.classList.remove('highlight-flash'), 2000);
+        });
+    });
+}
+
+// 기간을 월 단위 구간 [from, to)로 바꾼다. 끝 달은 구간에 포함한다.
+function toMonthSpan(period) {
+    const parsed = window.i18nUtils?.parsePeriod?.(period);
+    if (!parsed) return null;
+    const month = (date) => date.getFullYear() * 12 + date.getMonth();
+    return { from: month(parsed.start), to: month(parsed.end) + 1, ongoing: parsed.ongoing };
+}
+
+const _periodLabel = (period) => window.i18nUtils?.formatPeriodWithDuration?.(period) ?? _getText(period);
+
+// 막대 하나의 위치와 툴팁·접근 가능한 이름. 이웃한 막대와는 2px 띄운다.
+function chartMarkAttributes(title, period, from, to, scale) {
+    const percent = (months) => (months / (scale.to - scale.from) * 100).toFixed(3);
+    const label = _periodLabel(period);
+    return `style="left: ${percent(from - scale.from)}%; width: calc(${percent(to - from)}% - 2px)"`
+        + ` data-viz-title="${_esc(title)}" data-viz-detail="${_esc(label)}" aria-label="${_esc(`${title}, ${label}`)}"`;
+}
+
+// 겹치는 프로젝트를 줄로 나눈다. 대표 프로젝트는 제목을 붙일 자리가 나도록 첫 줄을 따로 쓴다.
+function packLanes(projects) {
+    const pack = (items) => {
+        const lanes = [];
+        [...items].sort((a, b) => a.from - b.from).forEach(item => {
+            // 같은 달에 끝나고 시작하면 겹침이 아니라 맞닿음으로 본다
+            const lane = lanes.find(l => l[l.length - 1].to - 1 <= item.from);
+            if (!lane) {
+                lanes.push([item]);
+                return;
+            }
+            const last = lane[lane.length - 1];
+            last.to = Math.min(last.to, item.from);
+            lane.push(item);
+        });
+        return lanes;
+    };
+    return [...pack(projects.filter(p => p.featured)), ...pack(projects.filter(p => !p.featured))];
+}
+
+// Career chart: one row per company, its projects below the employment track
+function renderCareerChart(timeline) {
+    const projectData = window.PortfolioData?.projects || {};
+    const featuredIds = new Set((projectData.featured || []).map(p => p.id));
+    const allProjects = Object.values(projectData).filter(Array.isArray).flat();
+
+    const rows = timeline.map((item, index) => ({ item, index, span: toMonthSpan(item.period) })).filter(row => row.span);
+    if (rows.length === 0) return '';
+    rows.forEach(row => {
+        const projects = (row.item.relatedProjects || [])
+            .map(id => allProjects.find(p => p.id === id))
+            .map(project => project && { project, featured: featuredIds.has(project.id), ...toMonthSpan(project.period) })
+            .filter(entry => entry && entry.from !== undefined);
+        row.projects = projects;
+    });
+
+    const firstYear = Math.floor(Math.min(...rows.flatMap(row => [row.span, ...row.projects]).map(s => s.from)) / 12);
+    const lastYear = new Date().getFullYear() + 1;
+    const scale = { from: firstYear * 12, to: lastYear * 12 };
+
+    const ticks = [];
+    for (let year = firstYear; year <= lastYear; year += 2) {
+        const left = ((year - firstYear) / (lastYear - firstYear) * 100).toFixed(3);
+        // 좁은 화면에서는 4년 간격만 남긴다
+        ticks.push(`<span class="chart-tick ${(year - firstYear) % 4 ? 'minor' : ''}" style="left: ${left}%"><span>${year}</span></span>`);
+    }
+
+    const renderRow = ({ item, index, span, projects }) => {
+        const company = _getText(item.company);
+        const lanes = packLanes(projects).map(lane => `
+            <div class="chart-lane">
+                ${lane.map(({ project, featured, from, to }) => {
+                    const title = _getText(project.title);
+                    return `<a href="#project-${_esc(project.id)}" class="chart-bar ${featured ? 'strong' : ''}" ${chartMarkAttributes(title, project.period, from, to, scale)}></a>`
+                        + (featured ? `<span class="chart-bar-label" aria-hidden="true">${_esc(title)}</span>` : '');
+                }).join('')}
+            </div>
+        `).join('');
+        return `
+            <li class="chart-row">
+                <span class="chart-row-label">${_esc(company)}</span>
+                <div class="chart-plot">
+                    <div class="chart-lane">
+                        <a href="#career-${index}" class="chart-bar track" ${chartMarkAttributes(company, item.period, span.from, span.to, scale)}></a>
+                    </div>
+                    ${lanes}
+                </div>
+            </li>
+        `;
+    };
+
+    return `
+        <figure class="career-chart viz-card" aria-label="${_t('nav.career')}">
+            <ul class="chart-legend">
+                <li><span class="chart-swatch track"></span>${_t('nav.career')}</li>
+                <li><span class="chart-swatch"></span>${_t('nav.projects')}</li>
+                <li><span class="chart-swatch strong"></span>Featured</li>
+            </ul>
+            <div class="chart-body">
+                <div class="chart-grid" aria-hidden="true">${ticks.join('')}</div>
+                <ul class="chart-rows">${rows.map(renderRow).join('')}</ul>
+            </div>
+        </figure>
+    `;
+}
+
+// 대표 프로젝트 제목을 막대 오른쪽, 안 되면 왼쪽에 놓고 둘 다 좁으면 숨긴다.
+function fitCareerChartLabels(chart) {
+    const gap = 6;
+    chart.querySelectorAll('.chart-bar-label').forEach(label => {
+        label.hidden = false;
+        const lane = label.parentElement;
+        const laneBox = lane.getBoundingClientRect();
+        const bar = label.previousElementSibling.getBoundingClientRect();
+        const others = [...lane.querySelectorAll('.chart-bar')].map(el => el.getBoundingClientRect());
+        const rightLimit = Math.min(laneBox.right, ...others.filter(b => b.left > bar.left).map(b => b.left - gap));
+        const leftLimit = Math.max(laneBox.left, ...others.filter(b => b.left < bar.left).map(b => b.right + gap));
+        const width = label.offsetWidth;
+        if (bar.right + gap + width <= rightLimit) {
+            label.style.left = `${bar.right + gap - laneBox.left}px`;
+        } else if (bar.left - gap - width >= leftLimit) {
+            label.style.left = `${bar.left - gap - width - laneBox.left}px`;
+        } else {
+            label.hidden = true;
+        }
+    });
+}
+
+// Hero career band: every company on a single line
+function renderCareerBand(data, container) {
+    const spans = data.timeline
+        .map(item => ({ item, ...toMonthSpan(item.period) }))
+        .filter(entry => entry.from !== undefined)
+        .sort((a, b) => a.from - b.from);
+    if (spans.length === 0) return;
+    // 이직한 달이 겹치면 다음 회사가 시작하는 곳에서 끊는다
+    spans.forEach((entry, i) => {
+        if (spans[i + 1]) entry.to = Math.min(entry.to, spans[i + 1].from);
+    });
+
+    const scale = { from: spans[0].from, to: Math.max(...spans.map(s => s.to)) };
+    const position = (month) => (month - scale.from) / (scale.to - scale.from) * 100;
+    const firstYear = Math.floor(scale.from / 12);
+    const lastYear = Math.floor((scale.to - 1) / 12);
+    const middle = [];
+    for (let year = Math.ceil(firstYear / 5) * 5; year < lastYear; year += 5) {
+        // 양 끝 눈금과 글자가 부딪치지 않는 것만 쓴다
+        if (position(year * 12) > 12 && position(year * 12) < 88) middle.push(year);
+    }
+
+    container.innerHTML = `
+        <ul class="band-track" aria-label="${_t('nav.career')}">
+            ${spans.map(({ item, from, to, ongoing }) => {
+                const company = _getText(item.company);
+                return `<li><a href="#career" class="band-segment ${ongoing ? 'strong' : ''}" ${chartMarkAttributes(company, item.period, from, to, scale)}><span class="band-label">${_esc(company)}</span></a></li>`;
+            }).join('')}
+        </ul>
+        <div class="band-axis" aria-hidden="true">
+            <span class="band-tick first">${firstYear}</span>
+            ${middle.map(year => `<span class="band-tick" style="left: ${position(year * 12).toFixed(3)}%">${year}</span>`).join('')}
+            <span class="band-tick last">${lastYear}</span>
+        </div>
+    `;
+    observeChartLabels(container.querySelector('.band-track'), fitCareerBandLabels);
+}
+
+// 구간보다 긴 회사명은 숨기고 툴팁에 맡긴다.
+function fitCareerBandLabels(track) {
+    track.querySelectorAll('.band-label').forEach(label => {
+        label.hidden = false;
+        label.hidden = label.offsetWidth > label.parentElement.offsetWidth;
+    });
+}
+
+// 너비가 바뀌거나 웹폰트가 늦게 적용되면 라벨 자리를 다시 잰다.
+function observeChartLabels(element, fit) {
+    if (!element) return;
+    fit(element);
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => fit(element)).observe(element);
+    document.fonts?.ready.then(() => fit(element));
+}
+
+// 모든 차트가 함께 쓰는 툴팁. data-viz-title이 있는 요소에서 hover와 focus에 똑같이 뜬다.
+function initializeChartTooltip() {
+    const tooltip = document.createElement('div');
+    tooltip.className = 'viz-tooltip';
+    tooltip.hidden = true;
+    // 같은 내용이 링크의 aria-label에 있으므로 중복해서 읽지 않게 한다
+    tooltip.setAttribute('aria-hidden', 'true');
+    const title = document.createElement('strong');
+    const detail = document.createElement('span');
+    tooltip.append(title, detail);
+    document.body.appendChild(tooltip);
+
+    let target = null;
+    const place = () => {
+        if (!target) return;
+        if (!target.isConnected) {
+            hide();
+            return;
+        }
+        const box = target.getBoundingClientRect();
+        const navHeight = document.querySelector('.nav')?.offsetHeight ?? 0;
+        const left = box.left + box.width / 2 - tooltip.offsetWidth / 2;
+        const maxLeft = document.documentElement.clientWidth - tooltip.offsetWidth - 8;
+        const above = box.top - tooltip.offsetHeight - 4;
+        tooltip.style.left = `${Math.max(8, Math.min(left, maxLeft))}px`;
+        tooltip.style.top = `${above > navHeight ? above : box.bottom + 4}px`;
+    };
+    const show = (event) => {
+        const mark = event.target.closest?.('[data-viz-title]');
+        if (!mark) return;
+        target = mark;
+        title.textContent = mark.dataset.vizTitle;
+        detail.textContent = mark.dataset.vizDetail;
+        tooltip.hidden = false;
+        place();
+    };
+    const hide = () => {
+        target = null;
+        tooltip.hidden = true;
+    };
+    const leave = (event) => {
+        if (target && !target.contains(event.relatedTarget)) hide();
+    };
+
+    document.addEventListener('pointerover', show);
+    document.addEventListener('focusin', show);
+    document.addEventListener('pointerout', leave);
+    document.addEventListener('focusout', leave);
+    document.addEventListener('click', hide);
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hide(); });
+    window.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place);
+}
+initializeChartTooltip();
+
 // Render career timeline
 function renderCareer(data, container) {
     const lang = _getLang();
@@ -491,7 +782,7 @@ function renderCareer(data, container) {
             <div class="timeline-related-projects">
                 <strong>${labels.relatedProjects}:</strong>
                 <div class="project-links">
-                    ${projectIds.map(id => `<a href="#project-${_esc(id)}" class="project-link" data-project-id="${_esc(id)}">${_esc(getProjectTitle(id))}</a>`).join('')}
+                    ${projectIds.map(id => `<a href="#project-${_esc(id)}" class="project-link">${_esc(getProjectTitle(id))}</a>`).join('')}
                 </div>
             </div>
         `;
@@ -533,11 +824,12 @@ function renderCareer(data, container) {
 
     let html = `
         <h2 class="section-title">Career</h2>
+        ${renderCareerChart(data.timeline)}
         <div class="timeline">
-            ${data.timeline.map(item => `
+            ${data.timeline.map((item, index) => `
                 <div class="timeline-item ${item.highlight ? 'highlight' : ''}">
                     <div class="timeline-marker"></div>
-                    <div class="timeline-content">
+                    <div class="timeline-content" id="career-${index}">
                         <div class="timeline-header">
                             <h3 class="timeline-title">${_esc(_getText(item.company))}</h3>
                             <span class="timeline-period">${renderTimelinePeriod(item.period)}</span>
@@ -560,19 +852,8 @@ function renderCareer(data, container) {
     `;
     container.innerHTML = html;
 
-    // Add click handlers for project links
-    container.querySelectorAll('.project-link').forEach(link => {
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
-            const projectId = link.dataset.projectId;
-            const projectCard = document.getElementById(`project-${projectId}`);
-            if (projectCard) {
-                projectCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                projectCard.classList.add('highlight-flash');
-                setTimeout(() => projectCard.classList.remove('highlight-flash'), 2000);
-            }
-        });
-    });
+    initializeCardLinks(container, '.project-link, .chart-bar');
+    observeChartLabels(container.querySelector('.career-chart'), fitCareerChartLabels);
 }
 
 // Render expertise section
@@ -634,8 +915,9 @@ function renderGmpReadiness(data, container) {
         <p class="gmp-readiness-desc">${_esc(_getText(gmp.description))}</p>
         <ol class="gmp-steps">
             ${gmp.steps.map((step, index) => `
-                <li class="lifecycle-card gmp-step">
-                    <h4><span class="gmp-step-number" aria-hidden="true">${index + 1}</span>${_esc(_getText(step.title))}</h4>
+                <li class="gmp-step" style="--step: ${index}">
+                    <span class="gmp-step-number" aria-hidden="true">${index + 1}</span>
+                    <h4>${_esc(_getText(step.title))}</h4>
                     <p>${_esc(_getText(step.description))}</p>
                 </li>
             `).join('')}
@@ -971,6 +1253,7 @@ window.PortfolioComponents = {
     renderProjects,
     renderTestimonials,
     renderCareer,
+    renderCareerBand,
     renderExpertise,
     renderLifecycleDetails,
     renderGmpReadiness,
