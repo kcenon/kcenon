@@ -118,23 +118,33 @@
         {
           "value": "15 MB/s",
           "label": {
-            "ko": "압축 기준 raw-equivalent 전송량 @100Mbps",
-            "en": "Raw-equivalent throughput (with compression) @100Mbps"
+            "ko": "100Mbps 회선 실효 전송량 (실시간 압축·해제 포함)",
+            "en": "Effective throughput on a 100 Mbps link (incl. real-time compression/decompression)"
           },
           "change": {
-            "ko": "12.5 MB/s(이론치) 대비",
-            "en": "vs 12.5 MB/s theoretical"
+            "ko": "회선 상한 12.5 MB/s 초과",
+            "en": "above the 12.5 MB/s line rate"
           },
           "positive": true
         },
         {
           "value": "25 ms",
           "label": {
-            "ko": "엔드-투-엔드 레이턴시",
-            "en": "End-to-end latency"
+            "ko": "전송 요청부터 수신 완료까지 지연 (압축·해제 포함)",
+            "en": "Latency from transfer request to reception complete (incl. compression/decompression)"
           },
-          "change": "-50%",
+          "change": {
+            "ko": "이전 대비 -50%",
+            "en": "-50% vs. previous"
+          },
           "positive": true
+        },
+        {
+          "value": "≤10%",
+          "label": {
+            "ko": "CPU 사용률 (실시간 압축·해제 중)",
+            "en": "CPU usage (during real-time compression/decompression)"
+          }
         }
       ],
       "tags": [
@@ -164,24 +174,26 @@
         "challenges": {
           "ko": [
             "대용량 의료 영상 실시간 처리 (CT 볼륨 데이터 1GB+)",
+            "100Mbps 회선에서 비압축 영상을 실시간 압축·해제하며 전송하고, CPU 사용률과 요청부터 수신 완료까지의 지연을 최소화",
             "레거시 모놀리식 시스템의 마이크로서비스 전환",
             "다양한 모달리티 장비와의 DICOM 호환성 확보"
           ],
           "en": [
             "Real-time processing of large medical images (CT volume data 1GB+)",
+            "Transferring uncompressed images over a 100 Mbps link with real-time compression and decompression while minimizing CPU usage and the latency from request to reception complete",
             "Migration from legacy monolithic system to microservices",
             "Ensuring DICOM compatibility with various modality equipment"
           ]
         },
         "solutions": {
           "ko": [
-            "비동기 I/O 및 멀티스레드 파이프라인으로 처리량 2배 향상",
+            "비동기 I/O와 멀티스레드 파이프라인에 실시간 압축·해제를 결합해 회선 상한을 넘는 전송량 확보 (전체 전송 용량 ÷ 소요 시간 기준 15 MB/s, 이전 대비 처리량 2배, CPU 사용률 10% 이하)",
             "PostgreSQL 분산 데이터 저장소 설계 및 Database Gateway 구축",
             "Database Gateway를 통한 데이터 암호화/복호화 및 네트워크 전체 시스템 자동 상태 동기화",
             "DCMTK 라이브러리 커스터마이징으로 호환성 문제 해결"
           ],
           "en": [
-            "Achieved 2x throughput improvement with async I/O and multi-threaded pipeline",
+            "Combined async I/O and a multi-threaded pipeline with real-time compression and decompression to exceed the line rate (15 MB/s as total size transferred over elapsed time, 2x throughput vs. previous, CPU usage at or below 10%)",
             "Designed PostgreSQL distributed data store and built Database Gateway",
             "Implemented data encryption/decryption and automatic system state sync via Database Gateway",
             "Resolved compatibility issues by customizing DCMTK library"
