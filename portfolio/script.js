@@ -335,21 +335,6 @@ function updateMetaForLanguage(lang) {
     }
 }
 
-function reorderStaticSections() {
-    const lifecycle = document.getElementById('lifecycle');
-    if (!lifecycle) return;
-
-    // Place the regulated delivery section after Leadership and before Testimonials
-    const testimonials = document.getElementById('testimonials');
-    if (testimonials?.parentNode) {
-        testimonials.parentNode.insertBefore(lifecycle, testimonials);
-        return;
-    }
-
-    const manager = document.getElementById('manager');
-    manager?.after?.(lifecycle);
-}
-
 function setLanguage(lang) {
     currentLang = lang;
     localStorage.setItem('lang', lang);
@@ -386,7 +371,6 @@ function setLanguage(lang) {
     });
 
     updateMetaForLanguage(lang);
-    reorderStaticSections();
 
     // Re-render dynamic content
     if (window.PortfolioData && window.PortfolioComponents) {
