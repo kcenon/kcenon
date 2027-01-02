@@ -179,13 +179,15 @@
         "challenges": {
           "ko": [
             "대용량 의료 영상 실시간 처리 (CT 볼륨 데이터 1GB+)",
-            "100Mbps 회선에서 비압축 영상을 실시간 압축·해제하며 전송하고, CPU 사용률과 요청부터 수신 완료까지의 지연을 최소화",
+            "저속 회선(100Mbps) 환경에서 영상 전송 지연으로 인한 사용자 불만 (당시 가장 큰 문제)",
+            "비압축 영상을 실시간 압축·해제하며 전송하면서 CPU 사용률과 요청부터 수신 완료까지의 지연을 최소화",
             "레거시 모놀리식 시스템의 마이크로서비스 전환",
             "다양한 모달리티 장비와의 DICOM 호환성 확보"
           ],
           "en": [
             "Real-time processing of large medical images (CT volume data 1GB+)",
-            "Transferring uncompressed images over a 100 Mbps link with real-time compression and decompression while minimizing CPU usage and the latency from request to reception complete",
+            "User complaints about image transfer delay on slow (100 Mbps) links, the biggest problem at the time",
+            "Transferring uncompressed images with real-time compression and decompression while minimizing CPU usage and the latency from request to reception complete",
             "Migration from legacy monolithic system to microservices",
             "Ensuring DICOM compatibility with various modality equipment"
           ]
@@ -194,6 +196,7 @@
           "ko": [
             "비동기 I/O와 여러 코어에 부하를 분산하는 멀티스레드 파이프라인에 LZ4 기반 실시간 무손실 압축·해제를 결합해 회선 상한을 넘는 전송량 확보",
             "수백 KB 영상 파일 다수(합계 1GB 이상)를 2곳 이상의 PC에 동시 전송하는 부하 테스트에서 실효 전송량 15 MB/s(전체 전송 용량 ÷ 소요 시간), 영상 한 장당 요청부터 수신 완료까지 25 ms, 코어당 CPU 사용률 3% 이하 확인 (이전 대비 처리량 2배, 지연 50% 감소)",
+            "기가비트 회선에서도 개선 효과가 일정하게 유지되는 것을 확인",
             "PostgreSQL 분산 데이터 저장소 설계 및 Database Gateway 구축",
             "Database Gateway를 통한 데이터 암호화/복호화 및 네트워크 전체 시스템 자동 상태 동기화",
             "DCMTK 라이브러리 커스터마이징으로 호환성 문제 해결"
@@ -201,6 +204,7 @@
           "en": [
             "Combined async I/O and a multi-threaded pipeline that spreads the load across cores with LZ4-based real-time lossless compression and decompression to exceed the line rate",
             "In a load test that sent many image files of a few hundred KB each (1 GB or more in total) to two or more PCs at once: 15 MB/s effective throughput (total size transferred over elapsed time), 25 ms per image from transfer request to reception complete, and CPU usage at or below 3% per core (2x throughput and 50% lower latency vs. previous)",
+            "Confirmed that the improvement holds consistently on gigabit links as well",
             "Designed PostgreSQL distributed data store and built Database Gateway",
             "Implemented data encryption/decryption and automatic system state sync via Database Gateway",
             "Resolved compatibility issues by customizing DCMTK library"
