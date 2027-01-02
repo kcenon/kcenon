@@ -86,13 +86,13 @@
         },
         "solutions": {
           "ko": [
-            "재설계와 구현으로 마이크로서비스 하나당 처리 속도와 동시에 운영 가능한 수를 함께 높여, 한 번에 처리 가능한 작업을 기존 대비 10배로 확대",
+            "비동기 I/O와 멀티스레드 파이프라인으로 재설계·구현해 마이크로서비스 하나당 처리 속도와 동시에 운영 가능한 수를 함께 높여, 한 번에 처리 가능한 작업을 기존 대비 10배로 확대",
             "RabbitMQ 라우팅/재시도/Dead-letter 기반 메시지 흐름 설계",
             "관측성(Tracing/metrics/logging) 기반 병목 분석과 운영 안정화",
             "자동화된 CI/CD로 배포 표준화 및 롤백 가능한 릴리즈 프로세스 구축"
           ],
           "en": [
-            "Redesigned and reimplemented the services to raise both the processing speed of each microservice and the number that can run at once, handling 10x as many jobs at once as before",
+            "Redesigned and reimplemented the services with async I/O and a multi-threaded pipeline to raise both the processing speed of each microservice and the number that can run at once, handling 10x as many jobs at once as before",
             "Designed message flows with RabbitMQ routing/retry/dead-letter patterns",
             "Stabilized operations with observability (tracing/metrics/logging) and bottleneck analysis",
             "Standardized deploys and rollback-safe releases via automated CI/CD"

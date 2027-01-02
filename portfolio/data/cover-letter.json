@@ -20,8 +20,8 @@
           "en": "**Distributed Systems Design & Operations**: Orchestrated **10+ microservices** in C++/Rust/Go/Python at Pozalabs (AI music SaaS). Designed RabbitMQ cluster message routing and Redis Sentinel high-availability cache. Reduced MTTD/MTTR with OpenTelemetry-based distributed tracing."
         },
         {
-          "ko": "**성능 최적화 & 안정성**: Ray에서 12년간 의료영상 시스템 아키텍처 설계. 마이크로서비스로 전환한 SMARTDent v3에서 LZ4 기반 실시간 압축·해제와 비동기 I/O·멀티스레드 파이프라인으로 **처리량 2배 향상, 영상 한 장당 전송 지연 50→25ms (50% 감소)**. 100Mbps 회선에서 회선 상한(12.5MB/s)을 넘는 **15MB/s 실효 전송량** 달성. 앞선 High Speed File Download 프로젝트에서는 동기 전송을 비동기 파이프라인으로 바꿔 다중 파일 전송 속도 10배 향상.",
-          "en": "**Performance Optimization & Reliability**: Designed medical imaging system architecture for 12 years at Ray. In SMARTDent v3, which moved to microservices, LZ4-based real-time compression with async I/O and a multi-threaded pipeline gave **2x throughput and a 50→25ms per-image transfer latency (50% lower)**. Achieved **15MB/s effective throughput** above the 12.5MB/s line rate of a 100Mbps link. In the preceding High Speed File Download project, replacing synchronous transfer with an async pipeline made multi-file transfer 10x faster."
+          "ko": "**성능 최적화 & 안정성**: Ray에서 12년간 의료영상 시스템 아키텍처 설계. 마이크로서비스로 전환한 SMARTDent v3에서 LZ4 기반 실시간 압축·해제와 비동기 I/O·멀티스레드 파이프라인으로 **처리량 2배 향상, 영상 한 장당 전송 지연 50→25ms (50% 감소)**. 100Mbps 회선에서 회선 상한(12.5MB/s)을 넘는 **15MB/s 실효 전송량** 달성. Pozalabs의 PRS Server에서는 비동기 I/O와 멀티스레드 파이프라인으로 재설계해 동일 환경에서 한 번에 처리 가능한 작업 10배 확대.",
+          "en": "**Performance Optimization & Reliability**: Designed medical imaging system architecture for 12 years at Ray. In SMARTDent v3, which moved to microservices, LZ4-based real-time compression with async I/O and a multi-threaded pipeline gave **2x throughput and a 50→25ms per-image transfer latency (50% lower)**. Achieved **15MB/s effective throughput** above the 12.5MB/s line rate of a 100Mbps link. In PRS Server at Pozalabs, a redesign with async I/O and a multi-threaded pipeline handled 10x as many jobs at once in the same environment."
         },
         {
           "ko": "**CI/CD & DevOps**: Daily Release 체계 확립. Zero-downtime 배포 파이프라인 구축 (GitHub Actions, Docker). Health Check 기반 장애 자동 복구로 **99.9% 가동률** 달성. Infrastructure as Code로 재현 가능한 환경 구성.",
@@ -139,8 +139,8 @@
       },
       "keyPoints": [
         {
-          "ko": "**고성능 백엔드**: Ray에서 12년간 의료영상 시스템 백엔드 설계. **마이크로서비스로 전환**한 SMARTDent v3에서 LZ4 기반 실시간 압축·해제와 비동기 I/O·멀티스레드 파이프라인으로 처리량 2배 향상, 영상 한 장당 전송 지연 50→25ms (50% 감소). 앞선 High Speed File Download 프로젝트에서는 동기 전송을 비동기 파이프라인으로 바꿔 **다중 파일 전송 속도 10배 향상**. 100Mbps 회선에서 회선 상한(12.5MB/s)을 넘는 **15MB/s 실효 전송량** 달성.",
-          "en": "**High-Performance Backend**: Designed medical imaging system backend for 12 years at Ray. In SMARTDent v3, which **moved to microservices**, LZ4-based real-time compression with async I/O and a multi-threaded pipeline gave 2x throughput and a 50→25ms per-image transfer latency (50% lower). In the preceding High Speed File Download project, replacing synchronous transfer with an async pipeline made **multi-file transfer 10x faster**. Achieved **15MB/s effective throughput** above the 12.5MB/s line rate of a 100Mbps link."
+          "ko": "**고성능 백엔드**: Ray에서 12년간 의료영상 시스템 백엔드 설계. **마이크로서비스로 전환**한 SMARTDent v3에서 LZ4 기반 실시간 압축·해제와 비동기 I/O·멀티스레드 파이프라인으로 처리량 2배 향상, 영상 한 장당 전송 지연 50→25ms (50% 감소). 100Mbps 회선에서 회선 상한(12.5MB/s)을 넘는 **15MB/s 실효 전송량** 달성. Pozalabs의 PRS Server에서는 비동기 I/O와 멀티스레드 파이프라인으로 재설계해 **동일 환경에서 한 번에 처리 가능한 작업 10배** 확대.",
+          "en": "**High-Performance Backend**: Designed medical imaging system backend for 12 years at Ray. In SMARTDent v3, which **moved to microservices**, LZ4-based real-time compression with async I/O and a multi-threaded pipeline gave 2x throughput and a 50→25ms per-image transfer latency (50% lower). Achieved **15MB/s effective throughput** above the 12.5MB/s line rate of a 100Mbps link. In PRS Server at Pozalabs, a redesign with async I/O and a multi-threaded pipeline handled **10x as many jobs at once** in the same environment."
         },
         {
           "ko": "**분산 시스템 & 메시징**: Pozalabs에서 C++/Rust/Go/Python **10+ 마이크로서비스** 설계·구현. **RabbitMQ 클러스터** 메시지 라우팅 설계, **Redis Sentinel** 고가용성 캐시. Database Gateway 패턴으로 분산 노드 간 데이터 일관성 보장. Event-Driven 아키텍처로 네트워크 전체 상태 동기화.",
