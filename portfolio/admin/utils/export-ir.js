@@ -337,15 +337,10 @@
   function buildProjectsSection(projects, labels, lang) {
     const children = [{ type: 'heading', level: 2, role: 'section', text: labels.projects }];
 
-    // Each category after the first starts on a new page; the first category
-    // stays on the same page as the PROJECTS section header.
-    let firstCategory = true;
+    // Categories flow on without a forced page break. Most hold only a few
+    // projects, so a break would leave their last page largely empty.
     const pushCategory = (headingText, list) => {
-      children.push({
-        type: 'heading', level: 3, role: 'subsection',
-        text: headingText, pageBreakBefore: !firstCategory
-      });
-      firstCategory = false;
+      children.push({ type: 'heading', level: 3, role: 'subsection', text: headingText });
       list.forEach(project => children.push(buildProjectGroup(project, labels, lang)));
     };
 

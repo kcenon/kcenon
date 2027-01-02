@@ -5,17 +5,27 @@
  * Content (sections, field order, labels, localized strings) comes from the
  * format-neutral tree built by utils/export-ir.js (window.ExportIR); this
  * file only maps IR nodes to pdfmake constructs and owns every styling
- * decision (colors, typography, spacing, unbreakable blocks) plus the
+ * decision (colors, typography, spacing, pagination units) plus the
  * Korean font loading.
  *
  * Dependencies: utils/i18n.js (getLang), utils/export-content.js (labels),
  * utils/export-ir.js (IR)
  */
 
-// Values for pdfmake's `headlineLevel`. It is the only free-form marker that
-// pdfmake copies into the node info passed to pageBreakBefore(), so it is
-// used to tell headings and page furniture apart from body content.
-const HEADLINE = { TITLE: 1, RULE: 2, FOOTER: 3 };
+// Pagination. Content sections flow as a sequence of small unbreakable units,
+// and a page may end between any two units. The sets below name the IR roles
+// that must share a unit with a neighbor.
+//
+// Sections that keep pdfmake's own line-by-line flow.
+const PLAIN_SECTIONS = new Set(['cover', 'coverLetter', 'inlineHeader']);
+// Titles and labels: stay with the unit that follows. IR headings do so too.
+const KEEP_WITH_NEXT = new Set([
+  'projectTitle', 'projectMeta', 'blockLabel', 'careerHeader', 'careerRole', 'pmCapTitle', 'compBlockTitle'
+]);
+// Trailing rules and gaps: stay with the unit above, like every badge row.
+const KEEP_WITH_PREVIOUS = new Set(['projectDetailRule', 'testimonialDivider', 'pmCapabilitiesEnd']);
+// Groups that are short enough to stay in one piece.
+const WHOLE_GROUPS = new Set(['educationEntry', 'testimonial']);
 
 class PDFExporter {
   constructor() {
@@ -628,6 +638,7 @@ class PDFExporter {
 
     const content = [];
     ir.children.forEach(section => content.push(...this.renderSection(section)));
+    this.hoistTopMargins(content);
 
     // Use theme-based page margins
     const pageMargins = this.themeStyles?.pageMargins || [
@@ -647,10 +658,6 @@ class PDFExporter {
       pageSize: 'A4',
       pageMargins,
       footer: this.getDocFooter(ir),
-      // pdfmake reads the callback's parameter count and leaves out the node
-      // lists of undeclared parameters, so all four must be spelled out.
-      pageBreakBefore: (currentNode, followingNodesOnPage, nodesOnNextPage, previousNodesOnPage) =>
-        this.isStrandedHeading(currentNode, followingNodesOnPage, nodesOnNextPage, previousNodesOnPage),
       defaultStyle: {
         font: this.fontLoaded ? 'NotoSansKR' : 'Roboto',
         fontSize: this.getTypography('fontSize.body'),
@@ -670,6 +677,9 @@ class PDFExporter {
    * @returns {Array} pdfmake content nodes
    */
   renderSection(section) {
+    if (!PLAIN_SECTIONS.has(section.id)) {
+      return this.buildUnits(this.collectParts(section.children));
+    }
     const out = this.renderNodes(section.children, {});
     // The cover letter starts on a new page by setting pageBreak:'before' on
     // its first node — no trailing break (the next section header handles
@@ -677,62 +687,98 @@ class PDFExporter {
     if (section.id === 'coverLetter' && section.pageBreakBefore && out.length > 0) {
       out[0].pageBreak = 'before';
     }
-    return this.bindHeadingsToNextBlock(out);
+    return out;
   }
 
   /**
-   * Put headings into the same unbreakable block as the unbreakable block
-   * that follows them.
-   *
-   * isStrandedHeading() cannot cover this case: pdfmake records the position
-   * of an unbreakable block before it decides to move the block to the next
-   * page, so the callback still sees the block right below the heading.
-   * Headings followed by breakable content are left to the callback.
-   * @param {Array} nodes - pdfmake content nodes of one section
-   * @returns {Array} pdfmake content nodes
+   * Split IR nodes into the smallest parts a page break may separate. A part
+   * is one paragraph, list item, or table row; `glued` ties it to the next.
+   * @param {Array} nodes - IR nodes
+   * @returns {Array<{nodes: Array, glued: boolean, gap: number}>} gap is the
+   *   extra space below the part (the bottom margin of its IR group)
    */
-  bindHeadingsToNextBlock(nodes) {
-    const out = [];
-    let headings = [];
-    nodes.forEach(node => {
-      if (node.pageBreak) {
-        out.push(...headings);
-        headings = [];
+  collectParts(nodes) {
+    const parts = [];
+    (nodes || []).forEach(node => {
+      if (node.type === 'group' && !WHOLE_GROUPS.has(node.role)) {
+        const children = this.collectParts(node.children);
+        if (children.length > 0) children[children.length - 1].gap += this.getGroupGap(node.role);
+        parts.push(...children);
+        return;
       }
-      if (node.headlineLevel) {
-        headings.push(node);
-      } else if (node.unbreakable && headings.length > 0) {
-        const block = { unbreakable: true, stack: [...headings, node] };
-        // A page break inside an unbreakable block would not work.
-        if (headings[0].pageBreak) {
-          block.pageBreak = headings[0].pageBreak;
-          delete headings[0].pageBreak;
-        }
-        out.push(block);
-        headings = [];
+
+      const rendered = this.renderNode(node, {});
+      if (rendered.length === 0) return;
+      const above = parts[parts.length - 1];
+      if (above && (node.type === 'badgeRow' || KEEP_WITH_PREVIOUS.has(node.role))) above.glued = true;
+
+      if (node.type === 'bulletList' || node.type === 'keyValueList') {
+        const items = rendered[0].stack || rendered;
+        // Neither page may show a single item of a split list, so the first
+        // two and the last two items stay together (a list of three: all).
+        items.forEach((item, i) => parts.push({
+          nodes: [item], gap: 0,
+          glued: i < items.length - 1 && (i === 0 || i === items.length - 2)
+        }));
+      } else if (node.role === 'softSkillsGrid') {
+        rendered.forEach(row => parts.push({ nodes: [row], gap: 0, glued: false }));
       } else {
-        out.push(...headings, node);
-        headings = [];
+        const glued = node.type === 'heading' ? node.keepWithNext !== false : KEEP_WITH_NEXT.has(node.role);
+        parts.push({ nodes: rendered, gap: 0, glued });
       }
     });
-    return out.concat(headings);
+    return parts;
   }
 
   /**
-   * pdfmake pageBreakBefore callback: move a heading to the next page when
-   * nothing but headings would follow it on its page. A heading that already
-   * starts the page stays, because moving it would gain nothing.
-   *
-   * Plain stacks are skipped everywhere: the root stack spans all pages and
-   * the children of a stack are listed on their own. Footer nodes are listed
-   * like content, so getDocFooter() marks them.
+   * Join glued parts into unbreakable units. The outer margins move from the
+   * content to the unit, so that the space below a unit never decides
+   * whether the unit still fits on the page.
+   * @param {Array} parts - Result of collectParts()
+   * @returns {Array} pdfmake content nodes
    */
-  isStrandedHeading(currentNode, followingNodesOnPage, nodesOnNextPage, previousNodesOnPage) {
-    if (currentNode.headlineLevel !== HEADLINE.TITLE) return false;
-    const isBody = node => !node.stack && !node.headlineLevel;
-    return !followingNodesOnPage.some(isBody)
-      && nodesOnNextPage.some(node => !node.stack && node.headlineLevel !== HEADLINE.FOOTER)
-      && previousNodesOnPage.some(isBody);
+  buildUnits(parts) {
+    const units = [];
+    let stack = [];
+    parts.forEach((part, i) => {
+      stack.push(...part.nodes);
+      if (part.glued && i < parts.length - 1) {
+        if (part.gap > 0) stack.push({ text: '', margin: [0, 0, 0, part.gap] });
+        return;
+      }
+
+      const first = stack[0];
+      const last = stack[stack.length - 1];
+      const takeMargin = (node, side) => {
+        const margin = node.margin || [0, 0, 0, 0];
+        node.margin = margin.map((value, k) => (k === side ? 0 : value));
+        return margin[side];
+      };
+      const unit = { unbreakable: true, stack, margin: [0, takeMargin(first, 1), 0, takeMargin(last, 3) + part.gap] };
+      // A page break inside an unbreakable block would not work.
+      if (first.pageBreak) {
+        unit.pageBreak = first.pageBreak;
+        delete first.pageBreak;
+      }
+      units.push(unit);
+      stack = [];
+    });
+    return units;
+  }
+
+  /**
+   * Move the space above each unit to the bottom of the node before it.
+   * Within a page nothing changes, but a unit that lands on a new page then
+   * starts right at the top margin.
+   * @param {Array} content - pdfmake content nodes (modified in place)
+   */
+  hoistTopMargins(content) {
+    content.forEach((node, i) => {
+      const previous = content[i - 1];
+      if (!node.unbreakable || node.pageBreak || !previous?.margin) return;
+      previous.margin[3] += node.margin[1];
+      node.margin[1] = 0;
+    });
   }
 
   /**
@@ -769,81 +815,38 @@ class PDFExporter {
   }
 
   /**
-   * Render an IR group as an unbreakable stack (role decides the margin).
-   * Projects are split into several stacks, see renderProjectGroup().
+   * Space below an IR group. Sized to keep entries distinct without leaving
+   * large gaps on the page.
    */
-  renderGroup(node, ctx) {
-    switch (node.role) {
+  getGroupGap(role) {
+    switch (role) {
       case 'expertiseCategory':
-        return [{
-          unbreakable: true,
-          stack: this.renderNodes(node.children, ctx),
-          margin: [0, 0, 0, this.getSpacing('gap.medium')]
-        }];
+      case 'educationEntry':
+        return this.getSpacing('gap.medium');
       case 'heroCapabilities':
       case 'certifications':
-        return [{
-          unbreakable: true,
-          stack: this.renderNodes(node.children, ctx),
-          margin: [0, 0, 0, 5]
-        }];
+        return 5;
       case 'project':
-        return this.renderProjectGroup(node, ctx);
-      case 'careerEntry':
-        return [{
-          unbreakable: true,
-          stack: this.renderNodes(node.children, ctx),
-          margin: [0, 0, 0, this.getSpacing('gap.xlarge')]
-        }];
-      case 'educationEntry':
-        return [{
-          unbreakable: true,
-          stack: this.renderNodes(node.children, ctx),
-          margin: [0, 0, 0, this.getSpacing('gap.medium')]
-        }];
       case 'testimonial':
-        return [{
-          unbreakable: true,
-          stack: this.renderNodes(node.children, { ...ctx, featured: !!node.featured }),
-          margin: [0, 14, 0, 22]
-        }];
+        return 22;
+      case 'careerEntry':
+        return this.getSpacing('gap.xlarge');
       case 'pmCapability':
-        return [{
-          unbreakable: true,
-          stack: this.renderNodes(node.children, ctx),
-          margin: [0, 0, 0, 4]
-        }];
+        return 4;
       default:
-        return this.renderNodes(node.children, ctx);
+        return 0;
     }
   }
 
   /**
-   * Render a project as several unbreakable stacks, so a long project can
-   * continue on the next page instead of leaving a large gap. The first
-   * stack runs from the title to the first detail block; every further
-   * detail block gets its own. A label and its list always share a stack.
+   * Render an IR group that stays in one piece (see WHOLE_GROUPS). All other
+   * groups are split by collectParts().
    */
-  renderProjectGroup(node, ctx) {
-    const chunks = [[]];
-    let labels = 0;
-    node.children.forEach(child => {
-      if (child.role === 'blockLabel' && ++labels > 1) {
-        // A separator rule right before the label belongs to the new block.
-        const current = chunks[chunks.length - 1];
-        const rule = current[current.length - 1].type === 'spacer' ? [current.pop()] : [];
-        chunks.push(rule);
-      }
-      chunks[chunks.length - 1].push(child);
-    });
-
-    // Bottom margin sized to keep projects distinct without leaving large
-    // gaps on the page.
-    return chunks.map((children, i) => ({
-      unbreakable: true,
-      stack: this.renderNodes(children, ctx),
-      margin: [0, 0, 0, i === chunks.length - 1 ? 22 : 0]
-    }));
+  renderGroup(node, ctx) {
+    return [{
+      stack: this.renderNodes(node.children, { ...ctx, featured: !!node.featured }),
+      margin: [0, node.role === 'testimonial' ? 14 : 0, 0, this.getGroupGap(node.role)]
+    }];
   }
 
   /**
@@ -1571,6 +1574,7 @@ class PDFExporter {
         return [{
           table: {
             headerRows: 1,
+            dontBreakRows: true,
             widths: ['auto', '*', '*', '*', '*', '*'],
             body
           },
@@ -1606,8 +1610,9 @@ class PDFExporter {
         const rows = [];
         for (let i = 0; i < cells.length; i += 2) rows.push(cells.slice(i, i + 2));
 
-        return [{
-          table: { widths: ['*', '*'], body: rows },
+        // One table per row, so a page can end between rows but not inside one.
+        return rows.map((row, i) => ({
+          table: { widths: ['*', '*'], body: [row] },
           layout: {
             hLineWidth: () => 0,
             vLineWidth: () => 0,
@@ -1616,8 +1621,8 @@ class PDFExporter {
             paddingTop: () => 10,
             paddingBottom: () => 12
           },
-          margin: [0, 0, 0, 6]
-        }];
+          margin: [0, 0, 0, i === rows.length - 1 ? 6 : 0]
+        }));
       }
 
       default:
@@ -1760,15 +1765,12 @@ class PDFExporter {
         stack: [
           {
             canvas: [{ type: 'line', x1: 0, y1: 0, x2: 451, y2: 0, lineWidth: 0.5, lineColor: '#E2E8F0' }],
-            headlineLevel: HEADLINE.FOOTER,
             margin: [0, 0, 0, 6]
           },
           {
-            headlineLevel: HEADLINE.FOOTER,
             columns: [
-              { text: author, headlineLevel: HEADLINE.FOOTER, fontSize: 8, color: mutedColor, width: '*' },
+              { text: author, fontSize: 8, color: mutedColor, width: '*' },
               {
-                headlineLevel: HEADLINE.FOOTER,
                 text: [
                   { text: `${currentPage}`, color: accentColor, bold: true },
                   { text: ` / ${pageCount}`, color: mutedColor }
@@ -1831,7 +1833,6 @@ class PDFExporter {
     // matching the DOCX H3 paragraph bottom border (1pt accent).
     const titleNode = {
       text: (text || '').toString(),
-      headlineLevel: HEADLINE.TITLE,
       fontSize: 12.5,
       bold: true,
       color: this.getColor('primary'),
@@ -1843,7 +1844,6 @@ class PDFExporter {
       titleNode,
       {
         canvas: [{ type: 'line', x1: 0, y1: 0, x2: 451, y2: 0, lineWidth: 1, lineColor: this.getColor('accent') }],
-        headlineLevel: HEADLINE.RULE,
         margin: [0, 0, 0, 10]
       }
     ];
@@ -1861,7 +1861,6 @@ class PDFExporter {
     // matching the DOCX H2 paragraph bottom border (1.5pt primary).
     const titleNode = {
       text: (text || '').toString().toUpperCase(),
-      headlineLevel: HEADLINE.TITLE,
       fontSize: 16,
       bold: true,
       color: this.getColor('primary'),
@@ -1876,7 +1875,6 @@ class PDFExporter {
       titleNode,
       {
         canvas: [{ type: 'line', x1: 0, y1: 0, x2: 451, y2: 0, lineWidth: 1.5, lineColor: this.getColor('primary') }],
-        headlineLevel: HEADLINE.RULE,
         margin: [0, 0, 0, 18]
       }
     ];

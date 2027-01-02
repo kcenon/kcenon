@@ -95,74 +95,80 @@ console.log('PASS: page breaks follow the option, and the first section leaves t
 const pdf = context.window.PDFExporter;
 pdf.currentLang = 'en';
 pdf.initializeTheme('executive');
-const definition = () => pdf.buildDocument({}, [], { title: 'T', author: 'A', includeCoverPage: false });
-
-const title = { text: 'H', headlineLevel: 1 }, rule = { canvas: [], headlineLevel: 2 };
-const body = { text: 'body' }, container = { stack: true };
-const footer = definition().footer(2, 3).stack.map(({ stack, ...node }) => node);
-const movesHeading = (following, next, previous) =>
-  definition().pageBreakBefore(title, following, next, previous);
-assert.equal(movesHeading([rule, container, ...footer], [body], [container, body]), true,
-  'A heading alone at the page end stays behind');
-assert.equal(movesHeading([rule, body, ...footer], [body], [container, body]), false,
-  'A heading with content below it is moved for no reason');
-assert.equal(movesHeading([rule, ...footer], [container, ...footer], [container, body]), false,
-  'A heading without any following content is moved');
-assert.equal(movesHeading([rule, ...footer], [body], [container, title, rule]), false,
-  'A heading at the page top is moved, which leaves a blank page');
-
-for (const group of flatten(context.window.ExportIR.build(data, { sections: ['projects'] }, 'en'))
-  .filter(node => node.role === 'project')) {
-  const name = group.children[0].text;
-  const lists = group.children.filter(node => node.role === 'projectDetail');
-  const chunks = pdf.renderNode(group, {});
-  assert.equal(chunks.length, Math.max(1, lists.length), `Project is not split by detail block: ${name}`);
-  lists.forEach((list, i) => {
-    const [label, items] = chunks[i].stack.slice(-2);
-    assert(chunks[i].unbreakable && /^\[ .* \]$/.test(label.text) && items.stack?.length === list.items.length,
-      `Detail label can be separated from its list: ${name}`);
-  });
-}
-
-// Lay out real pages with pdfmake. Synthetic node lists cannot show that
-// pdfmake passes empty lists to a callback without declared parameters, or
-// that it reports a moved unbreakable block on its old page, or that it
-// lists the footer as following content.
+// Lay out real pages with pdfmake: what ends up together on a page cannot be
+// seen in the document definition.
 globalThis.window = globalThis;
 for (const file of ['pdfmake.min.js', 'vfs_fonts.js']) {
   vm.runInThisContext(fs.readFileSync(path.join(root, 'portfolio/admin/vendor', file), 'utf8'));
 }
+const MARGIN = 72, BODY_HEIGHT = 841.89 - 2 * MARGIN;
+/** Body lines per page (no footer): text, and bottom edge as a share of the body height. */
 const layout = doc => new Promise(resolve => globalThis.pdfMake.createPdf(doc)._createDoc({}, result =>
   resolve(result._pdfMakePages.map(page => page.items.filter(item => item.type === 'line')
-    .map(item => item.item.inlines.map(inline => inline.text).join('').trim())))));
+    .map(({ item }) => ({
+      text: item.inlines.map(inline => inline.text).join('').trim(),
+      bottom: (item.y + item.getHeight() - MARGIN) / BODY_HEIGHT
+    })).filter(line => line.bottom <= 1.001)))));
+/** Check the page breaks of a document that renders the given IR nodes. */
+const checkBreaks = (pages, nodes, where) => {
+  const titles = new Set(nodes.filter(node => node.type === 'heading' || node.role === 'blockLabel')
+    .flatMap(node => [node.text, node.text.toUpperCase(), `[ ${node.text} ]`])
+    .concat(nodes.flatMap(node => (node.cells || []).map(cell => `◆  ${cell.title}`))));
+  for (const lines of pages) {
+    assert(!titles.has(lines.at(-1)?.text), `A page ends with a heading, label, or table cell title: ${lines.at(-1)?.text} (${where})`);
+  }
+  const itemPages = pages.flatMap((lines, page) => lines.filter(line => line.text.startsWith('·')).map(() => page));
+  const lists = nodes.filter(node => node.type === 'bulletList');
+  assert.equal(itemPages.length, lists.reduce((sum, list) => sum + list.items.length, 0),
+    `List items are cut off at a page end (${where})`);
+  for (const { items } of lists) {
+    const counts = Object.values(Object.groupBy(itemPages.splice(0, items.length), page => page)).map(group => group.length);
+    assert(items.length === 1 || !counts.includes(1),
+      `A page break leaves a single list item behind: ${items[0].text} (${where})`);
+  }
+};
+
+// Every position of the page end relative to a heading and what follows it.
+const listOf = (role, count) => ({
+  type: 'bulletList', role, items: Array.from({ length: count }, (_, i) => ({ text: `item ${i + 1}` }))
+});
 const headings = [
-  { type: 'heading', role: 'section', text: 'SECTION' }, { type: 'heading', role: 'subsection', text: 'Subsection' }
+  { type: 'heading', role: 'section', text: 'Section' }, { type: 'heading', role: 'subsection', text: 'Subsection' }
 ];
-const items = ['one', 'two', 'three'].map(text => ({ text }));
-const followers = {
-  list: [{ type: 'bulletList', role: 'managerImpact', items }],
+const cells = Array.from({ length: 4 }, (_, i) => ({ title: `Skill ${i}`, description: 'description' }));
+const samples = {
+  table: [{ type: 'table', role: 'softSkillsGrid', cells }],
+  'short list': [listOf('managerImpact', 3)],
+  'long list': [listOf('managerImpact', 6)],
   project: [{ type: 'group', role: 'project', children: [
     { type: 'paragraph', role: 'projectTitle', text: 'Project' },
-    { type: 'paragraph', role: 'blockLabel', text: '[ Roles ]' }, { type: 'bulletList', role: 'projectDetail', items }
+    { type: 'paragraph', role: 'blockLabel', text: '[ Roles ]' }, listOf('projectDetail', 4)
   ] }]
 };
-for (const [kind, nodes] of Object.entries(followers)) {
+for (const [name, nodes] of Object.entries(samples)) {
   for (let filler = 20; filler <= 42; filler++) {
-    const doc = definition();
-    // Start on page 2, because page 1 has no footer.
+    const section = { children: [...headings, ...nodes] };
+    const doc = pdf.buildDocument({}, [], { title: 'T', author: 'A', includeCoverPage: false });
     doc.content = [
-      { text: 'page 1', pageBreak: 'after' },
       ...Array.from({ length: filler }, () => ({ text: 'filler', fontSize: 11, lineHeight: 1.4 })),
-      ...pdf.renderSection({ children: [...headings, ...nodes] })
+      ...pdf.renderSection(section)
     ];
-    const pages = (await layout(doc)).map(lines => lines.filter(line => line !== 'A' && !/^\d+ \/ \d+$/.test(line)));
-    for (const lines of pages) {
-      assert(!['SECTION', 'Subsection'].includes(lines.at(-1)), `Heading stranded before a ${kind} (${filler} lines above)`);
-    }
-    assert(pages.flat().some(line => line.endsWith('three')), `Content before a ${kind} is cut off (${filler} lines above)`);
+    checkBreaks(await layout(doc), flatten(section), `${name}, ${filler} lines above`);
   }
 }
-console.log('PASS: PDF headings stay with their content and projects split between detail blocks');
+
+// The whole portfolio. Only English, because the bundled Roboto has no Hangul.
+const sections = ['expertise', 'manager', 'projects', 'career', 'education', 'testimonials'];
+const allData = Object.fromEntries([...sections, 'profile'].map(name =>
+  [name, JSON.parse(fs.readFileSync(path.join(root, `portfolio/data/${name}.json`), 'utf8'))]));
+const portfolio = { includeCoverPage: true, pageBreakBetweenSections: false };
+const pages = await layout(pdf.buildDocument(allData, sections, portfolio));
+checkBreaks(pages, flatten(context.window.ExportIR.build(allData, { sections, ...portfolio }, 'en')), 'portfolio');
+pages.slice(1, -1).forEach((lines, i) => {
+  const fill = Math.max(...lines.map(line => line.bottom));
+  assert(fill >= 0.65, `Page ${i + 2} is only ${Math.round(fill * 100)}% full: a block is too large to fill the page end`);
+});
+console.log(`PASS: PDF pages are well filled (${pages.length} pages) and break only between related lines`);
 
 // ── Korean font retry ─────────────────────────────────────────────────────
 Object.assign(context, { btoa, pdfMake: {}, console: { ...console, warn() {}, log() {} } });
