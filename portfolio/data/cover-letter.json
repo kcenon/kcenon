@@ -20,8 +20,8 @@
           "en": "**Distributed Systems Design & Operations**: Orchestrated **10+ microservices** in C++/Rust/Go/Python at Pozalabs (AI music SaaS). Designed RabbitMQ cluster message routing and Redis Sentinel high-availability cache. Reduced MTTD/MTTR with OpenTelemetry-based distributed tracing."
         },
         {
-          "ko": "**성능 최적화 & 안정성**: Ray에서 12년간 의료영상 시스템 아키텍처 설계. 마이크로서비스 전환으로 **처리량 2배 향상, 레이턴시 50→25ms (50% 감소)**. 100Mbps 네트워크에서 이론값(12.5MB/s)을 초과하는 **15MB/s 실효 전송량** 달성. 비동기 I/O와 멀티스레드 파이프라인으로 처리량 10배 개선.",
-          "en": "**Performance Optimization & Reliability**: Designed medical imaging system architecture for 12 years at Ray. **2x throughput improvement, 50→25ms latency reduction (50%)** through microservices migration. Achieved **15MB/s effective throughput** exceeding 12.5MB/s theoretical limit on 100Mbps network. 10x throughput improvement with async I/O and multi-threaded pipeline."
+          "ko": "**성능 최적화 & 안정성**: Ray에서 12년간 의료영상 시스템 아키텍처 설계. 마이크로서비스로 전환한 SMARTDent v3에서 LZ4 기반 실시간 압축·해제와 비동기 I/O·멀티스레드 파이프라인으로 **처리량 2배 향상, 영상 한 장당 전송 지연 50→25ms (50% 감소)**. 100Mbps 회선에서 회선 상한(12.5MB/s)을 넘는 **15MB/s 실효 전송량** 달성. 앞선 High Speed File Download 프로젝트에서는 동기 전송을 비동기 파이프라인으로 바꿔 다중 파일 전송 속도 10배 향상.",
+          "en": "**Performance Optimization & Reliability**: Designed medical imaging system architecture for 12 years at Ray. In SMARTDent v3, which moved to microservices, LZ4-based real-time compression with async I/O and a multi-threaded pipeline gave **2x throughput and a 50→25ms per-image transfer latency (50% lower)**. Achieved **15MB/s effective throughput** above the 12.5MB/s line rate of a 100Mbps link. In the preceding High Speed File Download project, replacing synchronous transfer with an async pipeline made multi-file transfer 10x faster."
         },
         {
           "ko": "**CI/CD & DevOps**: Daily Release 체계 확립. Zero-downtime 배포 파이프라인 구축 (GitHub Actions, Docker). Health Check 기반 장애 자동 복구로 **99.9% 가동률** 달성. Infrastructure as Code로 재현 가능한 환경 구성.",
@@ -65,8 +65,8 @@
           "en": "**Medical Imaging System Architecture**: Designed and built **PACS server, DICOM viewer, 2D orthodontic simulation** for 12 years at Ray. Designed DICOM platform for Samsung CT/MR from scratch (0→1), achieving **2x or more of the required file throughput**, which was the average of competing systems at the time. Implemented C-STORE/C-FIND/C-MOVE protocols, designed class hierarchy based on DCMTK."
         },
         {
-          "ko": "**성능 & 안정성**: 마이크로서비스 전환으로 **레이턴시 50→25ms (50% 감소)**. 실시간 압축/직렬화로 100Mbps 네트워크에서 **15MB/s 실효 전송량** 달성 (이론값 12.5MB/s 초과). Database Gateway 패턴으로 분산 노드 간 데이터 일관성 보장, 네트워크 전체 시스템 상태 자동 동기화.",
-          "en": "**Performance & Reliability**: **50→25ms latency reduction (50%)** through microservices migration. Achieved **15MB/s effective throughput** on 100Mbps network (exceeds 12.5MB/s theoretical limit) via real-time compression/serialization. Ensured data consistency across distributed nodes with Database Gateway pattern, automatic network-wide system state sync."
+          "ko": "**성능 & 안정성**: 마이크로서비스로 전환한 SMARTDent v3에서 비동기 I/O와 멀티스레드 파이프라인으로 **영상 한 장당 전송 지연 50→25ms (50% 감소)**. LZ4 기반 실시간 압축/직렬화로 100Mbps 회선에서 **15MB/s 실효 전송량** 달성 (회선 상한 12.5MB/s 초과). Database Gateway 패턴으로 분산 노드 간 데이터 일관성 보장, 네트워크 전체 시스템 상태 자동 동기화.",
+          "en": "**Performance & Reliability**: In SMARTDent v3, which moved to microservices, async I/O and a multi-threaded pipeline gave a **50→25ms per-image transfer latency (50% lower)**. Achieved **15MB/s effective throughput** on a 100Mbps link (above the 12.5MB/s line rate) via LZ4-based real-time compression/serialization. Ensured data consistency across distributed nodes with Database Gateway pattern, automatic network-wide system state sync."
         },
         {
           "ko": "**HIPAA & 보안**: HIPAA Technical Safeguards 구현. DICOM PS3.15 기반 개인정보 비식별화(De-identification) 표준 적용. PHI 암호화 및 감사 로깅 시스템 설계. ISO 14971 위험 분석 문서 작성 및 FMEA 수행.",
@@ -139,8 +139,8 @@
       },
       "keyPoints": [
         {
-          "ko": "**고성능 백엔드**: Ray에서 12년간 의료영상 시스템 백엔드 설계. **마이크로서비스 전환**으로 처리량 2배 향상, 레이턴시 50→25ms (50% 감소). 비동기 I/O와 멀티스레드 파이프라인으로 **처리량 10배 개선**. 100Mbps 네트워크에서 이론값(12.5MB/s)을 초과하는 **15MB/s 실효 전송량** 달성.",
-          "en": "**High-Performance Backend**: Designed medical imaging system backend for 12 years at Ray. **2x throughput improvement, 50→25ms latency reduction (50%)** through microservices migration. **10x throughput improvement** with async I/O and multi-threaded pipeline. Achieved **15MB/s effective throughput** exceeding 12.5MB/s theoretical limit on 100Mbps network."
+          "ko": "**고성능 백엔드**: Ray에서 12년간 의료영상 시스템 백엔드 설계. **마이크로서비스로 전환**한 SMARTDent v3에서 LZ4 기반 실시간 압축·해제와 비동기 I/O·멀티스레드 파이프라인으로 처리량 2배 향상, 영상 한 장당 전송 지연 50→25ms (50% 감소). 앞선 High Speed File Download 프로젝트에서는 동기 전송을 비동기 파이프라인으로 바꿔 **다중 파일 전송 속도 10배 향상**. 100Mbps 회선에서 회선 상한(12.5MB/s)을 넘는 **15MB/s 실효 전송량** 달성.",
+          "en": "**High-Performance Backend**: Designed medical imaging system backend for 12 years at Ray. In SMARTDent v3, which **moved to microservices**, LZ4-based real-time compression with async I/O and a multi-threaded pipeline gave 2x throughput and a 50→25ms per-image transfer latency (50% lower). In the preceding High Speed File Download project, replacing synchronous transfer with an async pipeline made **multi-file transfer 10x faster**. Achieved **15MB/s effective throughput** above the 12.5MB/s line rate of a 100Mbps link."
         },
         {
           "ko": "**분산 시스템 & 메시징**: Pozalabs에서 C++/Rust/Go/Python **10+ 마이크로서비스** 설계·구현. **RabbitMQ 클러스터** 메시지 라우팅 설계, **Redis Sentinel** 고가용성 캐시. Database Gateway 패턴으로 분산 노드 간 데이터 일관성 보장. Event-Driven 아키텍처로 네트워크 전체 상태 동기화.",

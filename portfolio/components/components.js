@@ -215,8 +215,8 @@ function renderFeaturedProject(project, index) {
 function renderProjectCard(project) {
     const lang = _getLang();
     const labels = lang === 'ko'
-        ? { roles: '담당 역할', challenges: '기술적 도전', solutions: '해결 방법' }
-        : { roles: 'Roles', challenges: 'Challenges', solutions: 'Solutions' };
+        ? { roles: '담당 역할', challenges: '기술적 도전', solutions: '해결 방법', achievements: '성과' }
+        : { roles: 'Roles', challenges: 'Challenges', solutions: 'Solutions', achievements: 'Achievements' };
 
     return `
         <article class="project-card expandable" id="project-${_esc(project.id)}">
@@ -239,6 +239,7 @@ function renderProjectCard(project) {
                 ${renderExpandedList(labels.roles, _getArray(project.expanded?.roles))}
                 ${renderExpandedList(labels.challenges, _getArray(project.expanded?.challenges))}
                 ${renderExpandedList(labels.solutions, _getArray(project.expanded?.solutions))}
+                ${renderExpandedList(labels.achievements, _getArray(project.expanded?.achievements))}
                 ${renderCertifications(project.expanded?.certifications)}
             </div>
         </article>

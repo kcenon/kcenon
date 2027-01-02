@@ -1692,6 +1692,9 @@ body {
     font-size: 0.85rem;
     color: var(--text-secondary);
     line-height: 1.6;
+    /* Keep Korean words whole; a token longer than the line still wraps. */
+    word-break: keep-all;
+    overflow-wrap: break-word;
 }
 
 .expanded-section li::before {
