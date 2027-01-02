@@ -710,7 +710,8 @@ class AdminApp {
   }
 
   /**
-   * Export portfolio as PDF
+   * Export portfolio as PDF. Without options (the quick export buttons) the
+   * saved export preferences apply; see getSavedExportOptions().
    */
   async exportPDF(options = {}) {
     if (!window.PDFExporter?.isAvailable()) {
@@ -722,9 +723,7 @@ class AdminApp {
 
     try {
       const result = await window.PDFExporter.generatePDF(this.data, {
-        filename: 'portfolio.pdf',
-        language: this.currentLang || 'ko',
-        pageBreakBetweenSections: true,
+        ...this.getSavedExportOptions('pdf'),
         ...options
       });
 
@@ -741,7 +740,8 @@ class AdminApp {
   }
 
   /**
-   * Export portfolio as DOCX
+   * Export portfolio as DOCX. Without options (the quick export buttons) the
+   * saved export preferences apply; see getSavedExportOptions().
    */
   async exportDOCX(options = {}) {
     if (!window.DOCXExporter?.isAvailable()) {
@@ -753,9 +753,7 @@ class AdminApp {
 
     try {
       const result = await window.DOCXExporter.generateDOCX(this.data, {
-        filename: 'portfolio.docx',
-        language: this.currentLang || 'ko',
-        pageBreakBetweenSections: true,
+        ...this.getSavedExportOptions('docx'),
         ...options
       });
 
@@ -851,6 +849,74 @@ class AdminApp {
    */
   saveExportLanguage(lang) {
     localStorage.setItem('portfolioExportLanguage', lang);
+  }
+
+  /**
+   * Exporter options for the quick export buttons: what the export options
+   * dialog exports when it is opened and confirmed without a change. Every
+   * value comes from the preferences the dialog saves, or from the dialog's
+   * default when nothing is saved yet.
+   * @param {string} format - 'pdf' or 'docx'
+   * @returns {Object} Exporter options
+   */
+  getSavedExportOptions(format) {
+    // The dialog falls back to the first theme when the saved one is gone.
+    const themes = this.getAvailableThemes();
+    const theme = themes.find(t => t.id === this.getSavedExportTheme()) || themes[0];
+    // The dialog only offers the fields of profile.json, in that order.
+    const savedFields = new Set(this.getSavedPersonalInfoFields());
+    const profileFields = Array.isArray(this.data?.profile?.fields) ? this.data.profile.fields : [];
+
+    return this.buildExportOptions(format, {
+      language: this.getSavedExportLanguage(),
+      theme: theme.id,
+      // Custom colors and sizes are not saved; the dialog resets them too.
+      themeOverrides: null,
+      sections: window.SectionOrderManager
+        ? window.SectionOrderManager.savedOrderedSections()
+        : ['expertise', 'manager', 'projects', 'career', 'education', 'testimonials'],
+      filename: 'portfolio',
+      includeCoverLetter: this.getSavedCoverLetterOption(),
+      includeCompensation: this.getSavedCompensationOption() && this.hasCompensationData(),
+      personalInfoFields: profileFields.filter(f => savedFields.has(f.id)).map(f => f.id),
+      pageBreakBetweenSections: this.getSavedPageBreakOption()
+    });
+  }
+
+  /**
+   * Turn the choices of the export options dialog into exporter options.
+   * The dialog and the quick export share this, so both name the file and
+   * the author alike and add the compensation section the same way.
+   * @param {string} format - 'pdf' or 'docx'
+   * @param {Object} choices - language, theme, themeOverrides, sections,
+   *   filename (without suffix), includeCoverLetter, includeCompensation,
+   *   personalInfoFields, pageBreakBetweenSections
+   * @returns {Object} Exporter options
+   */
+  buildExportOptions(format, choices) {
+    const { language, sections, filename, includeCompensation } = choices;
+
+    // When compensation is requested, append it to the section list so the
+    // existing forEach dispatch in the exporters handles it like any other.
+    const finalSections = includeCompensation ? [...sections, 'compensation'] : sections;
+
+    // Get localized filename and author based on language
+    const fileInfo = language === 'ko'
+      ? { filename: `${filename}_ko.${format}`, author: '신동철' }
+      : { filename: `${filename}_en.${format}`, author: 'Dongcheol Shin' };
+
+    return {
+      sections: finalSections,
+      filename: fileInfo.filename,
+      author: fileInfo.author,
+      theme: choices.theme,
+      themeOverrides: choices.themeOverrides,
+      includeCoverLetter: choices.includeCoverLetter,
+      includeCompensation,
+      personalInfoFields: choices.personalInfoFields,
+      pageBreakBetweenSections: choices.pageBreakBetweenSections,
+      language
+    };
   }
 
   /**
@@ -1222,27 +1288,17 @@ class AdminApp {
 
       closeModal();
 
-      // When compensation is requested, append it to the section list so the
-      // existing forEach dispatch in the exporters handles it like any other.
-      const finalSections = includeCompensation ? [...sections, 'compensation'] : sections;
-
-      // Get localized filename and author based on language
-      const fileInfo = language === 'ko'
-        ? { filename: `${filename}_ko.${format}`, author: '신동철' }
-        : { filename: `${filename}_en.${format}`, author: 'Dongcheol Shin' };
-
-      const options = {
-        sections: finalSections,
-        filename: fileInfo.filename,
-        author: fileInfo.author,
+      const options = this.buildExportOptions(format, {
+        language,
         theme,
         themeOverrides: this.buildExportOverrides(),
+        sections,
+        filename,
         includeCoverLetter,
         includeCompensation,
         personalInfoFields,
-        pageBreakBetweenSections,
-        language
-      };
+        pageBreakBetweenSections
+      });
 
       if (format === 'pdf') {
         this.exportPDF(options);

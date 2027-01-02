@@ -33,7 +33,16 @@ class SectionOrderManager {
    * - saved entries no longer present in the defaults are dropped
    */
   loadSavedOrder() {
-    const defaults = this.getDefaultSections();
+    this.sections = SectionOrderManager.loadSections();
+  }
+
+  /**
+   * Read the saved section list without a dialog on screen (see
+   * loadSavedOrder() for the merge rules).
+   * @returns {Array} All sections with their inclusion state, in order
+   */
+  static loadSections() {
+    const defaults = SectionOrderManager.defaultSections();
     let saved = null;
     try {
       saved = JSON.parse(localStorage.getItem('export-section-order'));
@@ -41,8 +50,7 @@ class SectionOrderManager {
       saved = null;
     }
     if (!Array.isArray(saved)) {
-      this.sections = defaults;
-      return;
+      return defaults;
     }
 
     const defaultById = new Map(defaults.map(s => [s.id, s]));
@@ -53,7 +61,16 @@ class SectionOrderManager {
     defaults.forEach(s => {
       if (!mergedIds.has(s.id)) merged.push(s);
     });
-    this.sections = merged;
+    return merged;
+  }
+
+  /**
+   * IDs of the saved sections that are included, in order: what the dialog
+   * exports when it is opened and confirmed without a change.
+   * @returns {Array} Array of section IDs in order
+   */
+  static savedOrderedSections() {
+    return SectionOrderManager.loadSections().filter(s => s.included).map(s => s.id);
   }
 
   /**
@@ -61,6 +78,14 @@ class SectionOrderManager {
    * @returns {Array} Default sections array
    */
   getDefaultSections() {
+    return SectionOrderManager.defaultSections();
+  }
+
+  /**
+   * Default section configuration
+   * @returns {Array} Default sections array
+   */
+  static defaultSections() {
     return [
       { id: 'expertise', label: 'Expertise', included: true },
       { id: 'manager', label: 'Leadership', included: true },
