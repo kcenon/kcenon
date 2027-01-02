@@ -242,18 +242,19 @@ class DocumentPreviewRenderer {
       state.page.currentY += 60;
     }
 
-    // Sections. Exporter rule: once a cover page or cover letter is placed,
-    // every section starts on a new page; otherwise page breaks follow the
-    // "page break between sections" option (skipping the first section).
+    // Sections. Exporter rule: after a cover page or cover letter the first
+    // rendered section always starts on a new page; every other break follows
+    // the "page break between sections" option.
     const headPlaced = resolved.includeCoverPage || letterPlaced;
+    let contentPlaced = false;
     sections.forEach((sectionId, sectionIndex) => {
       const sectionData = data[sectionId];
       if (!sectionData) return;
 
-      const breakBefore = headPlaced
-        ? true
-        : (resolved.pageBreakBetweenSections && sectionIndex > 0);
+      const breakBefore = (headPlaced && !contentPlaced)
+        || (resolved.pageBreakBetweenSections && sectionIndex > 0);
       if (breakBefore) this.breakPage(state);
+      contentPlaced = true;
 
       this.flowElements(this.buildSectionElements(sectionId, sectionData), state, contentHeight);
     });

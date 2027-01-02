@@ -1,4 +1,4 @@
-/** Semantic checks for project content shared by PDF, DOCX, and canvas preview. */
+/** Semantic checks for project content shared by PDF, DOCX, and canvas preview, plus theme, pagination, and style checks. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const context = vm.createContext({ window: {} });
-for (const file of ['export-content.js', 'export-ir.js', 'preview-renderer.js']) {
+for (const file of ['export-content.js', 'export-ir.js', 'preview-renderer.js', 'theme-config.js', 'style-manager.js',
+  'pdf-exporter.js', 'docx-exporter.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, 'portfolio/admin/utils', file), 'utf8'), context);
 }
 const data = Object.fromEntries(['projects', 'profile', 'expertise', 'manager'].map(name =>
@@ -52,3 +53,143 @@ for (const lang of ['ko', 'en']) {
   assert.equal(unsafe.length, 0, 'Unsafe document links must be excluded');
   console.log(`PASS: ${lang} project content, detail summaries, support notes, evidence links, complete preview, and career stats`);
 }
+
+// ── Themes ────────────────────────────────────────────────────────────────
+// The exporters never paint a page background, so text lands on white paper.
+const luminance = hex => {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrastOnWhite = hex => 1.05 / (luminance(hex) + 0.05);
+for (const theme of Object.values(context.window.ThemeConfig.defaultThemes)) {
+  const { background, text } = theme.colors;
+  assert(contrastOnWhite(background.page) < 1.1,
+    `Theme ${theme.id} assumes a dark page that the exporters never paint`);
+  for (const key of ['primary', 'secondary']) {
+    assert(contrastOnWhite(text[key]) >= 4.5, `Theme ${theme.id}: text.${key} is unreadable on white paper`);
+  }
+}
+console.log('PASS: every theme is readable on white paper');
+
+// ── Page breaks between sections ──────────────────────────────────────────
+const sectionBreaks = (sections, options) => {
+  const ir = context.window.ExportIR.build(data, { sections, ...options }, 'en');
+  return Array.from(ir.children).filter(node => sections.includes(node.id)).map(node => {
+    assert.equal(!!node.children[0].pageBreakBefore, node.pageBreakBefore, `Heading and section disagree: ${node.id}`);
+    return node.pageBreakBefore;
+  });
+};
+const three = ['expertise', 'manager', 'projects'];
+assert.deepEqual(sectionBreaks(three, { pageBreakBetweenSections: true }), [true, true, true],
+  'Cover, option on: a section does not start on a new page');
+assert.deepEqual(sectionBreaks(three, { pageBreakBetweenSections: false }), [true, false, false],
+  'Cover, option off: the option is ignored, or the first section runs into the cover');
+assert.deepEqual(sectionBreaks(['career', 'expertise', 'manager'], { pageBreakBetweenSections: false }), [true, false],
+  'Cover, option off: a leading section without data uses up the break after the cover');
+assert.deepEqual(sectionBreaks(three, { includeCoverPage: false, pageBreakBetweenSections: true }), [false, true, true],
+  'No cover: the first section must stay below the inline header');
+console.log('PASS: page breaks follow the option, and the first section leaves the cover');
+
+// ── PDF pagination ────────────────────────────────────────────────────────
+const pdf = context.window.PDFExporter;
+pdf.currentLang = 'en';
+pdf.initializeTheme('executive');
+// Lay out real pages with pdfmake: what ends up together on a page cannot be
+// seen in the document definition.
+globalThis.window = globalThis;
+for (const file of ['pdfmake.min.js', 'vfs_fonts.js']) {
+  vm.runInThisContext(fs.readFileSync(path.join(root, 'portfolio/admin/vendor', file), 'utf8'));
+}
+const MARGIN = 72, BODY_HEIGHT = 841.89 - 2 * MARGIN;
+/** Body lines per page (no footer): text, and bottom edge as a share of the body height. */
+const layout = doc => new Promise(resolve => globalThis.pdfMake.createPdf(doc)._createDoc({}, result =>
+  resolve(result._pdfMakePages.map(page => page.items.filter(item => item.type === 'line')
+    .map(({ item }) => ({
+      text: item.inlines.map(inline => inline.text).join('').trim(),
+      bottom: (item.y + item.getHeight() - MARGIN) / BODY_HEIGHT
+    })).filter(line => line.bottom <= 1.001)))));
+/** Check the page breaks of a document that renders the given IR nodes. */
+const checkBreaks = (pages, nodes, where) => {
+  const titles = new Set(nodes.filter(node => node.type === 'heading' || node.role === 'blockLabel')
+    .flatMap(node => [node.text, node.text.toUpperCase(), `[ ${node.text} ]`])
+    .concat(nodes.flatMap(node => (node.cells || []).map(cell => `◆  ${cell.title}`))));
+  for (const lines of pages) {
+    assert(!titles.has(lines.at(-1)?.text), `A page ends with a heading, label, or table cell title: ${lines.at(-1)?.text} (${where})`);
+  }
+  const itemPages = pages.flatMap((lines, page) => lines.filter(line => line.text.startsWith('·')).map(() => page));
+  const lists = nodes.filter(node => node.type === 'bulletList');
+  assert.equal(itemPages.length, lists.reduce((sum, list) => sum + list.items.length, 0),
+    `List items are cut off at a page end (${where})`);
+  for (const { items } of lists) {
+    const counts = Object.values(Object.groupBy(itemPages.splice(0, items.length), page => page)).map(group => group.length);
+    assert(items.length === 1 || !counts.includes(1),
+      `A page break leaves a single list item behind: ${items[0].text} (${where})`);
+  }
+};
+
+// Every position of the page end relative to a heading and what follows it.
+const listOf = (role, count) => ({
+  type: 'bulletList', role, items: Array.from({ length: count }, (_, i) => ({ text: `item ${i + 1}` }))
+});
+const headings = [
+  { type: 'heading', role: 'section', text: 'Section' }, { type: 'heading', role: 'subsection', text: 'Subsection' }
+];
+const cells = Array.from({ length: 4 }, (_, i) => ({ title: `Skill ${i}`, description: 'description' }));
+const samples = {
+  table: [{ type: 'table', role: 'softSkillsGrid', cells }],
+  'short list': [listOf('managerImpact', 3)],
+  'long list': [listOf('managerImpact', 6)],
+  project: [{ type: 'group', role: 'project', children: [
+    { type: 'paragraph', role: 'projectTitle', text: 'Project' },
+    { type: 'paragraph', role: 'blockLabel', text: '[ Roles ]' }, listOf('projectDetail', 4)
+  ] }]
+};
+for (const [name, nodes] of Object.entries(samples)) {
+  for (let filler = 20; filler <= 42; filler++) {
+    const section = { children: [...headings, ...nodes] };
+    const doc = pdf.buildDocument({}, [], { title: 'T', author: 'A', includeCoverPage: false });
+    doc.content = [
+      ...Array.from({ length: filler }, () => ({ text: 'filler', fontSize: 11, lineHeight: 1.4 })),
+      ...pdf.renderSection(section)
+    ];
+    checkBreaks(await layout(doc), flatten(section), `${name}, ${filler} lines above`);
+  }
+}
+
+// The whole portfolio. Only English, because the bundled Roboto has no Hangul.
+const sections = ['expertise', 'manager', 'projects', 'career', 'education', 'testimonials'];
+const allData = Object.fromEntries([...sections, 'profile'].map(name =>
+  [name, JSON.parse(fs.readFileSync(path.join(root, `portfolio/data/${name}.json`), 'utf8'))]));
+const portfolio = { includeCoverPage: true, pageBreakBetweenSections: false };
+const pages = await layout(pdf.buildDocument(allData, sections, portfolio));
+checkBreaks(pages, flatten(context.window.ExportIR.build(allData, { sections, ...portfolio }, 'en')), 'portfolio');
+pages.slice(1, -1).forEach((lines, i) => {
+  const fill = Math.max(...lines.map(line => line.bottom));
+  assert(fill >= 0.65, `Page ${i + 2} is only ${Math.round(fill * 100)}% full: a block is too large to fill the page end`);
+});
+console.log(`PASS: PDF pages are well filled (${pages.length} pages) and break only between related lines`);
+
+// ── Korean font retry ─────────────────────────────────────────────────────
+Object.assign(context, { btoa, pdfMake: {}, console: { ...console, warn() {}, log() {} } });
+context.fetch = async () => { throw new Error('offline'); };
+assert.equal((await pdf.loadKoreanFont()).regular, false);
+context.fetch = async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) });
+assert.equal((await pdf.loadKoreanFont()).regular, true, 'A failed font download blocks every later export');
+console.log('PASS: a failed font download is retried');
+
+// ── DOCX styles ───────────────────────────────────────────────────────────
+vm.runInContext(fs.readFileSync(path.join(root, 'portfolio/admin/vendor/docx.umd.js'), 'utf8'), context);
+const docxExporter = context.window.DOCXExporter;
+for (const [lang, locale] of [['ko', 'ko-KR'], ['en', 'en-US']]) {
+  docxExporter.currentLang = lang;
+  docxExporter.initializeTheme('executive');
+  const styles = JSON.stringify(docxExporter.buildDocument({}, [], { title: 'T', author: 'A' }).Styles);
+  assert.match(styles, /"w:rPrDefault".*"eastAsia":"Malgun Gothic"/, 'DOCX has no default font for Hangul');
+  assert(styles.includes(`"${locale}"`), `DOCX proofing language is not ${locale}`);
+}
+for (const [role, style] of [['section', 'Heading1'], ['subsection', 'Heading2'], ['expertiseCategory', 'Heading2']]) {
+  assert(JSON.stringify(docxExporter.renderHeading({ role, text: 'H' })).includes(`"${style}"`),
+    `DOCX ${role} heading is missing from the navigation pane`);
+}
+console.log('PASS: DOCX declares fonts, language, and heading styles');

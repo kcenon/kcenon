@@ -337,15 +337,10 @@
   function buildProjectsSection(projects, labels, lang) {
     const children = [{ type: 'heading', level: 2, role: 'section', text: labels.projects }];
 
-    // Each category after the first starts on a new page; the first category
-    // stays on the same page as the PROJECTS section header.
-    let firstCategory = true;
+    // Categories flow on without a forced page break. Most hold only a few
+    // projects, so a break would leave their last page largely empty.
     const pushCategory = (headingText, list) => {
-      children.push({
-        type: 'heading', level: 3, role: 'subsection',
-        text: headingText, pageBreakBefore: !firstCategory
-      });
-      firstCategory = false;
+      children.push({ type: 'heading', level: 3, role: 'subsection', text: headingText });
       list.forEach(project => children.push(buildProjectGroup(project, labels, lang)));
     };
 
@@ -789,13 +784,15 @@
       children.push(buildInlineHeaderSection({ title, author }, lang));
     }
 
-    // With a cover page or cover letter ahead, every content section starts
-    // on a new page; otherwise only break between sections (skip the first).
-    // The section-array index is used (not the rendered index) so a leading
-    // section without data does not change the breaks of the following ones.
+    // With a cover page or cover letter ahead, the first rendered content
+    // section always starts on a new page. Every other break follows the
+    // "page break between sections" option. That rule uses the section-array
+    // index (not the rendered index), so a leading section without data does
+    // not change the breaks of the following ones.
     const headPlaced = includeCoverPage || includeCoverLetter;
+    let contentPlaced = false;
     sections.forEach((sectionId, index) => {
-      const pageBreakBefore = headPlaced ? true : (pageBreakBetweenSections && index > 0);
+      const pageBreakBefore = (headPlaced && !contentPlaced) || (pageBreakBetweenSections && index > 0);
       let node = null;
       switch (sectionId) {
         case 'expertise':
@@ -828,6 +825,7 @@
           first.pageBreakBefore = pageBreakBefore;
         }
         children.push(node);
+        contentPlaced = true;
       }
     });
 
