@@ -182,32 +182,36 @@ const professionalTheme = {
 };
 
 /**
- * Modern Dark Theme
- * Sleek dark theme with high contrast accents
+ * Modern Theme
+ * Blue and violet accents on a white page, matching the website.
+ *
+ * The exporters never paint a page background, so every theme must be
+ * readable on white paper. The id stays 'modern-dark' (the theme used to be
+ * a light-on-dark palette) because saved export settings refer to it.
  */
-const modernDarkTheme = {
+const modernTheme = {
   id: 'modern-dark',
-  name: 'Modern Dark',
-  description: 'Sleek dark theme with high contrast accents',
+  name: 'Modern',
+  description: 'Blue and violet accents on a white page, matching the website',
   colors: {
-    primary: '#60A5FA',
-    secondary: '#A78BFA',
-    accent: '#34D399',
+    primary: '#2563EB',
+    secondary: '#7C3AED',
+    accent: '#047857',
     text: {
-      primary: '#F9FAFB',
-      secondary: '#D1D5DB',
-      muted: '#9CA3AF',
-      inverse: '#111827'
+      primary: '#111827',
+      secondary: '#374151',
+      muted: '#6B7280',
+      inverse: '#FFFFFF'
     },
     background: {
-      page: '#1F2937',
-      section: '#374151',
-      highlight: '#4B5563',
-      table: '#374151'
+      page: '#FFFFFF',
+      section: '#F3F4F6',
+      highlight: '#EEF2FF',
+      table: '#F3F4F6'
     },
-    border: '#4B5563',
-    success: '#34D399',
-    warning: '#FBBF24'
+    border: '#D1D5DB',
+    success: '#047857',
+    warning: '#B45309'
   },
   typography: {
     fontFamily: {
@@ -525,7 +529,7 @@ const executiveTheme = {
  */
 const defaultThemes = {
   professional: professionalTheme,
-  'modern-dark': modernDarkTheme,
+  'modern-dark': modernTheme,
   minimal: minimalTheme,
   creative: creativeTheme,
   executive: executiveTheme
@@ -549,7 +553,7 @@ window.ThemeConfig = {
   ThemeSchema,
   defaultThemes,
   professionalTheme,
-  modernDarkTheme,
+  modernTheme,
   minimalTheme,
   creativeTheme,
   executiveTheme,

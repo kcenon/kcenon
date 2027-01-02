@@ -789,13 +789,15 @@
       children.push(buildInlineHeaderSection({ title, author }, lang));
     }
 
-    // With a cover page or cover letter ahead, every content section starts
-    // on a new page; otherwise only break between sections (skip the first).
-    // The section-array index is used (not the rendered index) so a leading
-    // section without data does not change the breaks of the following ones.
+    // With a cover page or cover letter ahead, the first rendered content
+    // section always starts on a new page. Every other break follows the
+    // "page break between sections" option. That rule uses the section-array
+    // index (not the rendered index), so a leading section without data does
+    // not change the breaks of the following ones.
     const headPlaced = includeCoverPage || includeCoverLetter;
+    let contentPlaced = false;
     sections.forEach((sectionId, index) => {
-      const pageBreakBefore = headPlaced ? true : (pageBreakBetweenSections && index > 0);
+      const pageBreakBefore = (headPlaced && !contentPlaced) || (pageBreakBetweenSections && index > 0);
       let node = null;
       switch (sectionId) {
         case 'expertise':
@@ -828,6 +830,7 @@
           first.pageBreakBefore = pageBreakBefore;
         }
         children.push(node);
+        contentPlaced = true;
       }
     });
 

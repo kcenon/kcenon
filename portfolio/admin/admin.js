@@ -814,7 +814,7 @@ class AdminApp {
     // Fallback themes
     return [
       { id: 'professional', name: 'Professional', description: 'Clean blue and gray palette', colors: { primary: '#3B82F6', secondary: '#6B7280', accent: '#22C55E', text: { primary: '#1F2937' }, background: { page: '#FFFFFF' } } },
-      { id: 'modern-dark', name: 'Modern Dark', description: 'Sleek dark theme', colors: { primary: '#60A5FA', secondary: '#A78BFA', accent: '#34D399', text: { primary: '#F9FAFB' }, background: { page: '#1F2937' } } },
+      { id: 'modern-dark', name: 'Modern', description: 'Blue and violet accents on a white page, matching the website', colors: { primary: '#2563EB', secondary: '#7C3AED', accent: '#047857', text: { primary: '#111827' }, background: { page: '#FFFFFF' } } },
       { id: 'minimal', name: 'Minimal', description: 'Clean black and white', colors: { primary: '#111827', secondary: '#374151', accent: '#111827', text: { primary: '#111827' }, background: { page: '#FFFFFF' } } },
       { id: 'creative', name: 'Creative', description: 'Vibrant colors', colors: { primary: '#8B5CF6', secondary: '#EC4899', accent: '#F59E0B', text: { primary: '#1F2937' }, background: { page: '#FFFFFF' } } },
       { id: 'executive', name: 'Executive', description: 'Navy and gold', colors: { primary: '#1E3A5F', secondary: '#B8860B', accent: '#B8860B', text: { primary: '#1E293B' }, background: { page: '#FFFFFF' } } }

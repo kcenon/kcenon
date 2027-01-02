@@ -10,6 +10,10 @@
  * Dependencies: utils/export-content.js (labels), utils/export-ir.js (IR)
  */
 
+// Base font for every script. Without it Word falls back to Times New Roman
+// for Latin text and picks an arbitrary East Asian font for Hangul.
+const DOCX_BASE_FONT = 'Malgun Gothic';
+
 class DOCXExporter {
   constructor() {
     this.currentTheme = null;
@@ -380,7 +384,24 @@ class DOCXExporter {
       });
     }
 
+    const locale = this.currentLang === 'ko' ? 'ko-KR' : 'en-US';
+
+    const font = {
+      ascii: DOCX_BASE_FONT,
+      hAnsi: DOCX_BASE_FONT,
+      eastAsia: DOCX_BASE_FONT,
+      cs: DOCX_BASE_FONT
+    };
+
     return new docx.Document({
+      styles: {
+        default: {
+          document: { run: { font, language: { value: locale, eastAsia: locale } } },
+          // LibreOffice gives heading styles its own font unless they name one.
+          heading1: { run: { font } },
+          heading2: { run: { font } }
+        }
+      },
       creator: ir.author,
       title: ir.title,
       description: 'Professional Portfolio Document',
@@ -472,7 +493,9 @@ class DOCXExporter {
   }
 
   /**
-   * Render an IR heading node
+   * Render an IR heading node. IR levels 2 and 3 map to the Word styles
+   * Heading 1 and 2 (navigation pane, table of contents); the direct
+   * formatting on each paragraph still decides how the heading looks.
    */
   renderHeading(node) {
     switch (node.role) {
@@ -1688,6 +1711,7 @@ class DOCXExporter {
     const upperText = (text || '').toString().toUpperCase();
     return [
       new docx.Paragraph({
+        heading: docx.HeadingLevel.HEADING_1,
         children: [
           new docx.TextRun({
             text: upperText,
@@ -1720,6 +1744,7 @@ class DOCXExporter {
    */
   createHeading3(text, pageBreakBefore = false) {
     return new docx.Paragraph({
+      heading: docx.HeadingLevel.HEADING_2,
       children: [
         new docx.TextRun({
           text,
@@ -1752,6 +1777,7 @@ class DOCXExporter {
    */
   createHeading3WithKeep(text, keepNext = true) {
     return new docx.Paragraph({
+      heading: docx.HeadingLevel.HEADING_2,
       children: [
         new docx.TextRun({
           text,

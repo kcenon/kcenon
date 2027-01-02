@@ -12,6 +12,11 @@
  * utils/export-ir.js (IR)
  */
 
+// Values for pdfmake's `headlineLevel`. It is the only free-form marker that
+// pdfmake copies into the node info passed to pageBreakBefore(), so it is
+// used to tell headings and page furniture apart from body content.
+const HEADLINE = { TITLE: 1, RULE: 2, FOOTER: 3 };
+
 class PDFExporter {
   constructor() {
     this.fontLoaded = false;
@@ -380,7 +385,8 @@ class PDFExporter {
    * and the export proceeds (bold hierarchy is lost, not the text).
    *
    * The result is memoized via this.fontLoading so repeated exports do
-   * not refetch either font.
+   * not refetch either font. A failed Regular load is forgotten, so the
+   * next export tries again.
    *
    * @returns {Promise<{regular: boolean, bold: boolean}>} Load status per weight
    */
@@ -451,7 +457,10 @@ class PDFExporter {
         console.warn('Korean font load error:', error);
         return { regular: false, bold: false };
       }
-    })();
+    })().then(status => {
+      if (!status.regular) this.fontLoading = null;
+      return status;
+    });
 
     return this.fontLoading;
   }
@@ -638,6 +647,10 @@ class PDFExporter {
       pageSize: 'A4',
       pageMargins,
       footer: this.getDocFooter(ir),
+      // pdfmake reads the callback's parameter count and leaves out the node
+      // lists of undeclared parameters, so all four must be spelled out.
+      pageBreakBefore: (currentNode, followingNodesOnPage, nodesOnNextPage, previousNodesOnPage) =>
+        this.isStrandedHeading(currentNode, followingNodesOnPage, nodesOnNextPage, previousNodesOnPage),
       defaultStyle: {
         font: this.fontLoaded ? 'NotoSansKR' : 'Roboto',
         fontSize: this.getTypography('fontSize.body'),
@@ -664,7 +677,62 @@ class PDFExporter {
     if (section.id === 'coverLetter' && section.pageBreakBefore && out.length > 0) {
       out[0].pageBreak = 'before';
     }
-    return out;
+    return this.bindHeadingsToNextBlock(out);
+  }
+
+  /**
+   * Put headings into the same unbreakable block as the unbreakable block
+   * that follows them.
+   *
+   * isStrandedHeading() cannot cover this case: pdfmake records the position
+   * of an unbreakable block before it decides to move the block to the next
+   * page, so the callback still sees the block right below the heading.
+   * Headings followed by breakable content are left to the callback.
+   * @param {Array} nodes - pdfmake content nodes of one section
+   * @returns {Array} pdfmake content nodes
+   */
+  bindHeadingsToNextBlock(nodes) {
+    const out = [];
+    let headings = [];
+    nodes.forEach(node => {
+      if (node.pageBreak) {
+        out.push(...headings);
+        headings = [];
+      }
+      if (node.headlineLevel) {
+        headings.push(node);
+      } else if (node.unbreakable && headings.length > 0) {
+        const block = { unbreakable: true, stack: [...headings, node] };
+        // A page break inside an unbreakable block would not work.
+        if (headings[0].pageBreak) {
+          block.pageBreak = headings[0].pageBreak;
+          delete headings[0].pageBreak;
+        }
+        out.push(block);
+        headings = [];
+      } else {
+        out.push(...headings, node);
+        headings = [];
+      }
+    });
+    return out.concat(headings);
+  }
+
+  /**
+   * pdfmake pageBreakBefore callback: move a heading to the next page when
+   * nothing but headings would follow it on its page. A heading that already
+   * starts the page stays, because moving it would gain nothing.
+   *
+   * Plain stacks are skipped everywhere: the root stack spans all pages and
+   * the children of a stack are listed on their own. Footer nodes are listed
+   * like content, so getDocFooter() marks them.
+   */
+  isStrandedHeading(currentNode, followingNodesOnPage, nodesOnNextPage, previousNodesOnPage) {
+    if (currentNode.headlineLevel !== HEADLINE.TITLE) return false;
+    const isBody = node => !node.stack && !node.headlineLevel;
+    return !followingNodesOnPage.some(isBody)
+      && nodesOnNextPage.some(node => !node.stack && node.headlineLevel !== HEADLINE.FOOTER)
+      && previousNodesOnPage.some(isBody);
   }
 
   /**
@@ -701,7 +769,8 @@ class PDFExporter {
   }
 
   /**
-   * Render an IR group as an unbreakable stack (role decides the margin)
+   * Render an IR group as an unbreakable stack (role decides the margin).
+   * Projects are split into several stacks, see renderProjectGroup().
    */
   renderGroup(node, ctx) {
     switch (node.role) {
@@ -719,13 +788,7 @@ class PDFExporter {
           margin: [0, 0, 0, 5]
         }];
       case 'project':
-        // Card-like block. Bottom margin sized to keep projects distinct
-        // without leaving large gaps on the page.
-        return [{
-          unbreakable: true,
-          stack: this.renderNodes(node.children, ctx),
-          margin: [0, 0, 0, 22]
-        }];
+        return this.renderProjectGroup(node, ctx);
       case 'careerEntry':
         return [{
           unbreakable: true,
@@ -753,6 +816,34 @@ class PDFExporter {
       default:
         return this.renderNodes(node.children, ctx);
     }
+  }
+
+  /**
+   * Render a project as several unbreakable stacks, so a long project can
+   * continue on the next page instead of leaving a large gap. The first
+   * stack runs from the title to the first detail block; every further
+   * detail block gets its own. A label and its list always share a stack.
+   */
+  renderProjectGroup(node, ctx) {
+    const chunks = [[]];
+    let labels = 0;
+    node.children.forEach(child => {
+      if (child.role === 'blockLabel' && ++labels > 1) {
+        // A separator rule right before the label belongs to the new block.
+        const current = chunks[chunks.length - 1];
+        const rule = current[current.length - 1].type === 'spacer' ? [current.pop()] : [];
+        chunks.push(rule);
+      }
+      chunks[chunks.length - 1].push(child);
+    });
+
+    // Bottom margin sized to keep projects distinct without leaving large
+    // gaps on the page.
+    return chunks.map((children, i) => ({
+      unbreakable: true,
+      stack: this.renderNodes(children, ctx),
+      margin: [0, 0, 0, i === chunks.length - 1 ? 22 : 0]
+    }));
   }
 
   /**
@@ -1669,12 +1760,15 @@ class PDFExporter {
         stack: [
           {
             canvas: [{ type: 'line', x1: 0, y1: 0, x2: 451, y2: 0, lineWidth: 0.5, lineColor: '#E2E8F0' }],
+            headlineLevel: HEADLINE.FOOTER,
             margin: [0, 0, 0, 6]
           },
           {
+            headlineLevel: HEADLINE.FOOTER,
             columns: [
-              { text: author, fontSize: 8, color: mutedColor, width: '*' },
+              { text: author, headlineLevel: HEADLINE.FOOTER, fontSize: 8, color: mutedColor, width: '*' },
               {
+                headlineLevel: HEADLINE.FOOTER,
                 text: [
                   { text: `${currentPage}`, color: accentColor, bold: true },
                   { text: ` / ${pageCount}`, color: mutedColor }
@@ -1737,6 +1831,7 @@ class PDFExporter {
     // matching the DOCX H3 paragraph bottom border (1pt accent).
     const titleNode = {
       text: (text || '').toString(),
+      headlineLevel: HEADLINE.TITLE,
       fontSize: 12.5,
       bold: true,
       color: this.getColor('primary'),
@@ -1748,6 +1843,7 @@ class PDFExporter {
       titleNode,
       {
         canvas: [{ type: 'line', x1: 0, y1: 0, x2: 451, y2: 0, lineWidth: 1, lineColor: this.getColor('accent') }],
+        headlineLevel: HEADLINE.RULE,
         margin: [0, 0, 0, 10]
       }
     ];
@@ -1765,11 +1861,14 @@ class PDFExporter {
     // matching the DOCX H2 paragraph bottom border (1.5pt primary).
     const titleNode = {
       text: (text || '').toString().toUpperCase(),
+      headlineLevel: HEADLINE.TITLE,
       fontSize: 16,
       bold: true,
       color: this.getColor('primary'),
       characterSpacing: 3,
-      margin: [0, 0, 0, 6]
+      // Same gap as the DOCX heading (360 twips) when the section continues
+      // on the page of the previous one.
+      margin: [0, addPageBreak ? 0 : 18, 0, 6]
     };
     if (addPageBreak) titleNode.pageBreak = 'before';
 
@@ -1777,6 +1876,7 @@ class PDFExporter {
       titleNode,
       {
         canvas: [{ type: 'line', x1: 0, y1: 0, x2: 451, y2: 0, lineWidth: 1.5, lineColor: this.getColor('primary') }],
+        headlineLevel: HEADLINE.RULE,
         margin: [0, 0, 0, 18]
       }
     ];
