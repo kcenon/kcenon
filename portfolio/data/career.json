@@ -77,10 +77,6 @@
           "en": "3 members"
         }
       },
-      "leaveReason": {
-        "ko": "시리즈 B 단계로 투자 유치 실패, 운영 자금 부족으로 개발 인원 대부분 정리해고",
-        "en": "Series B funding failed, most developers laid off due to lack of operating funds"
-      },
       "note": {
         "ko": "<strong>범용성 확장</strong>: 규제 환경에서 단련된 품질·프로세스 역량을 클라우드 네이티브 SaaS에 적용. 메시징/캐시/관측성/CI·CD 기반으로 운영 가능한 분산 시스템을 설계·구축하며 도메인에 구애받지 않는 플랫폼 역량을 강화.",
         "en": "<strong>Transferable Impact</strong>: Applied quality/process discipline from regulated environments to a cloud-native SaaS. Designed and built operable distributed systems with messaging/caching/observability/CI/CD, strengthening domain-agnostic platform capabilities."
@@ -130,10 +126,6 @@
           "ko": "2명",
           "en": "2 members"
         }
-      },
-      "leaveReason": {
-        "ko": "사업 아이템을 제공한 POSTECH 교수(CTO)가 PoC 실패 이후 사업 철수 선언",
-        "en": "POSTECH professor (CTO) who provided the business idea declared business withdrawal after PoC failure"
       },
       "note": {
         "ko": "<strong>경험 확장</strong>: 의료 도메인에서 <strong>반도체/AI 도메인</strong>으로 전환하여 딥러닝 기반 알고리즘과 대규모 데이터 처리 파이프라인 구축 경험 획득.",
@@ -186,10 +178,6 @@
           "en": "11 members"
         }
       },
-      "leaveReason": {
-        "ko": "새로운 분야에 대한 도전",
-        "en": "Seeking new challenges in different domains"
-      },
       "tags": [
         "C++",
         "C#",
@@ -241,10 +229,6 @@
           "en": "5 members"
         }
       },
-      "leaveReason": {
-        "ko": "경영진 간 비전 차이로 안정적인 개발 환경 확보가 어려워 새로운 기회 모색",
-        "en": "Sought new opportunities due to leadership alignment challenges affecting development environment stability"
-      },
       "tags": [
         "C++",
         "Windows Driver",
@@ -280,10 +264,6 @@
           "ko": "10명",
           "en": "10 members"
         }
-      },
-      "leaveReason": {
-        "ko": "새로운 분야에 대한 도전",
-        "en": "Seeking new challenges in different domains"
       },
       "tags": [
         "C++",
@@ -325,10 +305,6 @@
           "ko": "5명",
           "en": "5 members"
         }
-      },
-      "leaveReason": {
-        "ko": "계열사 이동으로 인한 전배처리",
-        "en": "Transfer to affiliate company"
       },
       "tags": [
         "C++",
