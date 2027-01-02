@@ -140,10 +140,10 @@
           "positive": true
         },
         {
-          "value": "≤10%",
+          "value": "≤3%",
           "label": {
-            "ko": "CPU 사용률 (실시간 압축·해제 중)",
-            "en": "CPU usage (during real-time compression/decompression)"
+            "ko": "코어당 CPU 사용률 (1GB 이상을 2곳 이상에 동시 전송)",
+            "en": "CPU usage per core (sending 1 GB+ to two or more PCs at once)"
           }
         }
       ],
@@ -156,6 +156,7 @@
         "ISO 13485",
         "IEC 62304",
         "DCMTK",
+        "LZ4",
         "PACS"
       ],
       "expanded": {
@@ -187,13 +188,15 @@
         },
         "solutions": {
           "ko": [
-            "비동기 I/O와 멀티스레드 파이프라인에 실시간 압축·해제를 결합해 회선 상한을 넘는 전송량 확보 (전체 전송 용량 ÷ 소요 시간 기준 15 MB/s, 이전 대비 처리량 2배, CPU 사용률 10% 이하)",
+            "비동기 I/O와 멀티스레드 파이프라인에 LZ4 기반 실시간 무손실 압축·해제를 결합해 회선 상한을 넘는 전송량 확보 (전체 전송 용량 ÷ 소요 시간 기준 15 MB/s, 이전 대비 처리량 2배)",
+            "압축·전송 부하를 여러 코어에 분산해, 1GB 이상을 2곳 이상의 PC에 동시 전송하는 부하 테스트에서 코어당 CPU 사용률 3% 이하 유지",
             "PostgreSQL 분산 데이터 저장소 설계 및 Database Gateway 구축",
             "Database Gateway를 통한 데이터 암호화/복호화 및 네트워크 전체 시스템 자동 상태 동기화",
             "DCMTK 라이브러리 커스터마이징으로 호환성 문제 해결"
           ],
           "en": [
-            "Combined async I/O and a multi-threaded pipeline with real-time compression and decompression to exceed the line rate (15 MB/s as total size transferred over elapsed time, 2x throughput vs. previous, CPU usage at or below 10%)",
+            "Combined async I/O and a multi-threaded pipeline with LZ4-based real-time lossless compression and decompression to exceed the line rate (15 MB/s as total size transferred over elapsed time, 2x throughput vs. previous)",
+            "Spread the compression and transfer load across cores, keeping CPU usage at or below 3% per core in a load test that sent 1 GB or more to two or more PCs at once",
             "Designed PostgreSQL distributed data store and built Database Gateway",
             "Implemented data encryption/decryption and automatic system state sync via Database Gateway",
             "Resolved compatibility issues by customizing DCMTK library"
