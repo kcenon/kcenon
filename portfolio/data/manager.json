@@ -405,12 +405,12 @@
         "ko": [
           "Zero-downtime 배포",
           "Daily Release 확립",
-          "확장성 10배 향상"
+          "동일 환경 운용 프로세스 10배"
         ],
         "en": [
           "Zero-downtime deployment",
           "Daily Release cycle",
-          "10x scalability"
+          "10x processes in the same environment"
         ]
       }
     }

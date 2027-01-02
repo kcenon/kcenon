@@ -34,6 +34,18 @@
             "en": "Release cadence"
           },
           "positive": true
+        },
+        {
+          "value": "10x",
+          "label": {
+            "ko": "동일 환경에서 운용 가능한 프로세스",
+            "en": "Processes running in the same environment"
+          },
+          "change": {
+            "ko": "기존 프로그램 대비",
+            "en": "vs. the previous program"
+          },
+          "positive": true
         }
       ],
       "tags": [
@@ -85,12 +97,12 @@
         "achievements": {
           "ko": [
             "Zero-downtime 배포 체계 구축",
-            "서비스 확장성 10배 향상",
+            "기존 프로그램 대비 동일 환경에서 운용 가능한 프로세스 수 10배",
             "모니터링 및 알림 시스템 구축"
           ],
           "en": [
             "Established zero-downtime deployment system",
-            "Achieved 10x service scalability improvement",
+            "10x as many processes running in the same environment as the previous program",
             "Built monitoring and alerting system"
           ]
         }
@@ -195,6 +207,7 @@
         "solutions": {
           "ko": [
             "비동기 I/O와 여러 코어에 부하를 분산하는 멀티스레드 파이프라인에 LZ4 기반 실시간 무손실 압축·해제를 결합해 회선 상한을 넘는 전송량 확보",
+            "스레드 풀과 작업 큐(job queue)로 동시성을 제어하고, 낮은 CPU 사용률을 유지하면서 전송 중에도 마이크로초 단위 로그를 실시간 기록",
             "수백 KB 영상 파일 다수(합계 1GB 이상)를 2곳 이상의 PC에 동시 전송하는 부하 테스트에서 실효 전송량 15 MB/s(전체 전송 용량 ÷ 소요 시간), 영상 한 장당 요청부터 수신 완료까지 25 ms, 코어당 CPU 사용률 3% 이하 확인 (이전 대비 처리량 2배, 지연 50% 감소)",
             "기가비트 회선에서도 개선 효과가 일정하게 유지되는 것을 확인",
             "PostgreSQL 분산 데이터 저장소 설계 및 Database Gateway 구축",
@@ -203,6 +216,7 @@
           ],
           "en": [
             "Combined async I/O and a multi-threaded pipeline that spreads the load across cores with LZ4-based real-time lossless compression and decompression to exceed the line rate",
+            "Controlled concurrency with a thread pool and a job queue, and recorded microsecond-resolution logs in real time during transfers while keeping CPU usage low",
             "In a load test that sent many image files of a few hundred KB each (1 GB or more in total) to two or more PCs at once: 15 MB/s effective throughput (total size transferred over elapsed time), 25 ms per image from transfer request to reception complete, and CPU usage at or below 3% per core (2x throughput and 50% lower latency vs. previous)",
             "Confirmed that the improvement holds consistently on gigabit links as well",
             "Designed PostgreSQL distributed data store and built Database Gateway",
@@ -232,17 +246,21 @@
         "core-dev"
       ],
       "description": {
-        "ko": "삼성전자 CT/MR 제품을 위한 <strong>DICOM 소프트웨어 플랫폼</strong> 개발. 데이터베이스 서버와 PACS 네트워크 서버(C-STORE/C-FIND/C-MOVE)의 클래스 계층 구조를 설계하고, 처리량 <strong>2배 향상</strong> 달성.",
-        "en": "Developed <strong>DICOM software platform</strong> for Samsung CT/MR products. Designed class hierarchy for database server and PACS network server (C-STORE/C-FIND/C-MOVE), achieving <strong>2x throughput improvement</strong>."
+        "ko": "삼성전자 CT/MR 제품을 위한 <strong>DICOM 소프트웨어 플랫폼</strong> 개발. 데이터베이스 서버와 PACS 네트워크 서버(C-STORE/C-FIND/C-MOVE)의 클래스 계층 구조를 설계하고, 파일 처리 요구사항의 <strong>2배 이상</strong>을 처리하는 PACS 서버 구현.",
+        "en": "Developed <strong>DICOM software platform</strong> for Samsung CT/MR products. Designed class hierarchy for database server and PACS network server (C-STORE/C-FIND/C-MOVE), and built a PACS server that handles <strong>2x or more</strong> of the required file throughput."
       },
       "metrics": [
         {
-          "value": "2x",
+          "value": "2x+",
           "label": {
-            "ko": "PACS 처리량 향상",
-            "en": "PACS throughput improvement"
+            "ko": "PACS 서버 파일 처리량",
+            "en": "PACS server file throughput"
           },
-          "positive": true
+          "positive": true,
+          "change": {
+            "ko": "요구사항 대비",
+            "en": "vs. the requirement"
+          }
         }
       ],
       "tags": [
@@ -270,12 +288,12 @@
         "challenges": {
           "ko": [
             "대용량 CT/MR 영상 데이터의 고속 저장 및 검색",
-            "기존 PACS 시스템 대비 성능 2배 향상 요구사항",
+            "PACS 서버의 파일 처리 성능 요구사항",
             "다양한 DICOM Conformance 요구사항 충족"
           ],
           "en": [
             "High-speed storage and retrieval of large CT/MR image data",
-            "Requirement for 2x performance improvement over existing PACS system",
+            "File processing performance requirement for the PACS server",
             "Meeting various DICOM Conformance requirements"
           ]
         },
@@ -319,8 +337,8 @@
         "qa-doc"
       ],
       "description": {
-        "ko": "고속 파일 다운로드 시스템. 마이크로서비스 아키텍처 및 스레드 풀 설계. ISO 13485 문서 작성.",
-        "en": "High-speed file download system. Designed microservices architecture and thread pool. Authored ISO 13485 documents."
+        "ko": "SMARTDent v3에 앞서 기존 프로그램의 Add-on 형태로 만든 파일 전송 속도 개선 프로젝트이자 프로토타입. 마이크로서비스 아키텍처 및 스레드 풀 설계. ISO 13485 문서 작성.",
+        "en": "File transfer speed improvement project built as an add-on to the existing program, and a prototype ahead of SMARTDent v3. Designed microservices architecture and thread pool. Authored ISO 13485 documents."
       },
       "tags": [
         "C++14",
@@ -344,14 +362,24 @@
         },
         "challenges": {
           "ko": [
-            "동기 전송 방식의 시간 손실을 비동기 파이프라인으로 해결하여 다중 파일 전송 속도 10배 향상",
+            "동기 전송 방식에서 생기는 시간 손실",
             "대용량 의료 영상 파일의 네트워크 전송 최적화",
             "불안정한 네트워크 환경에서의 재시도 로직"
           ],
           "en": [
-            "Achieved 10x multi-file transfer speed by replacing synchronous with async pipeline",
+            "Time lost to synchronous transfer",
             "Optimized network transfer of large medical image files",
             "Retry logic for unstable network environments"
+          ]
+        },
+        "solutions": {
+          "ko": [
+            "동기 전송을 비동기 파이프라인으로 바꿔 다중 파일 전송 속도 10배 향상",
+            "스레드 풀과 작업 큐(job queue)로 동시성을 제어하고, 낮은 CPU 사용률을 유지하면서 전송 중에도 마이크로초 단위 로그를 실시간 기록"
+          ],
+          "en": [
+            "Replaced synchronous transfer with an async pipeline, achieving 10x multi-file transfer speed",
+            "Controlled concurrency with a thread pool and a job queue, and recorded microsecond-resolution logs in real time during transfers while keeping CPU usage low"
           ]
         }
       }
