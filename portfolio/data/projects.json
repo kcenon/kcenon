@@ -18,6 +18,16 @@
         "ko": "오디오 렌더링 SaaS 플랫폼의 <strong>분산 시스템</strong> 및 마이크로서비스 아키텍처 개발. RabbitMQ 기반 메시지 큐, REST API, CI/CD(Daily Release) 설계·구축.",
         "en": "Built <strong>distributed system</strong> and microservices architecture for an audio rendering SaaS platform. Designed RabbitMQ-based messaging, REST APIs, and CI/CD (Daily Release)."
       },
+      "caseSummary": {
+        "problem": {
+          "ko": "마이크로서비스 하나가 작업을 하나씩 처리하고, EC2 한 대에서 동시에 운영 가능한 수도 몇 개뿐",
+          "en": "Each microservice handled one job at a time, and only a few ran at once per EC2 instance"
+        },
+        "solution": {
+          "ko": "비동기 I/O·멀티스레드 파이프라인으로 재설계해 하나당 처리 속도와 동시 운영 수를 함께 향상",
+          "en": "Redesigned with async I/O and a multi-threaded pipeline: faster per service, more running at once"
+        }
+      },
       "metrics": [
         {
           "value": "10+",
@@ -129,6 +139,16 @@
       "description": {
         "ko": "치과 CT/X-Ray 장비를 위한 통합 의료 영상 플랫폼. <strong>마이크로서비스 아키텍처</strong> 설계, 영상 취득 소프트웨어, DICOM 2D/3D 시각화 소프트웨어를 개발. <strong>ISO 13485</strong> 인증을 위한 검증 문서 직접 작성.",
         "en": "Integrated medical imaging platform for dental CT/X-Ray equipment. Designed <strong>microservices architecture</strong>, developed image acquisition software, DICOM 2D/3D visualization software. Authored verification documents for <strong>ISO 13485</strong> certification."
+      },
+      "caseSummary": {
+        "problem": {
+          "ko": "저속 회선(100Mbps)에서 영상 전송 지연으로 인한 사용자 불만 (당시 가장 큰 문제)",
+          "en": "User complaints about image transfer delay on slow (100 Mbps) links, the biggest problem at the time"
+        },
+        "solution": {
+          "ko": "LZ4 기반 실시간 압축·해제와 비동기 I/O·멀티스레드 파이프라인",
+          "en": "LZ4-based real-time compression with async I/O and a multi-threaded pipeline"
+        }
       },
       "metrics": [
         {
@@ -250,8 +270,18 @@
         "core-dev"
       ],
       "description": {
-        "ko": "삼성전자 CT/MR 제품을 위한 <strong>DICOM 소프트웨어 플랫폼</strong> 개발. 데이터베이스 서버와 PACS 네트워크 서버(C-STORE/C-FIND/C-MOVE)의 클래스 계층 구조를 설계하고, 당시 경쟁사 시스템 평균으로 정해진 파일 처리 요구사항의 <strong>2배 이상</strong>을 처리하는 PACS 서버 구현.",
-        "en": "Developed <strong>DICOM software platform</strong> for Samsung CT/MR products. Designed class hierarchy for database server and PACS network server (C-STORE/C-FIND/C-MOVE), and built a PACS server that handles <strong>2x or more</strong> of the required file throughput, which was set at the average of competing systems at the time."
+        "ko": "삼성전자 CT/MR 제품을 위한 <strong>DICOM 소프트웨어 플랫폼</strong> 개발. 데이터베이스 서버와 PACS 네트워크 서버(C-STORE/C-FIND/C-MOVE)의 클래스 계층 구조를 설계하고, 파일 처리 요구사항의 <strong>2배 이상</strong>을 처리하는 PACS 서버 구현.",
+        "en": "Developed <strong>DICOM software platform</strong> for Samsung CT/MR products. Designed class hierarchy for database server and PACS network server (C-STORE/C-FIND/C-MOVE), and built a PACS server that handles <strong>2x or more</strong> of the required file throughput."
+      },
+      "caseSummary": {
+        "problem": {
+          "ko": "당시 경쟁사 시스템 평균으로 정해진 PACS 서버 파일 처리 성능 요구사항",
+          "en": "A PACS server file processing requirement set at the average of competing systems at the time"
+        },
+        "solution": {
+          "ko": "PL/SQL 저장 프로시저 최적화와 C++ Boost 기반 네트워크 처리, 계층적 클래스 구조",
+          "en": "Optimized PL/SQL stored procedures, C++ Boost-based network processing, and a layered class structure"
+        }
       },
       "metrics": [
         {

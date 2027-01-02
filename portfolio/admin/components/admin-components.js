@@ -137,6 +137,20 @@ const AdminComponents = {
       </div>
     ` : '';
 
+    // Problem and solution lines shown above the metrics
+    const caseRows = data.caseSummary
+      ? [['problem', 'Problem'], ['solution', 'Solution']]
+          .map(([key, label]) => [label, FormFields.getText(data.caseSummary[key]) || ''])
+          .filter(([, text]) => text)
+      : [];
+    const caseHtml = caseRows.length > 0 ? `
+      <div class="preview-case">
+        ${caseRows.map(([label, text]) => `
+          <div class="preview-case-row"><strong>${label}</strong>${FormFields.escapeHtml(text)}</div>
+        `).join('')}
+      </div>
+    ` : '';
+
     // Metrics
     const metricsHtml = data.metrics && data.metrics.length > 0 ? `
       <div class="preview-metrics">
@@ -261,6 +275,7 @@ const AdminComponents = {
         ${rolesHtml}
         ${githubHtml}
         <div class="preview-card-description">${descriptionText}</div>
+        ${caseHtml}
         ${metricsHtml}
         ${tagsHtml}
         ${expandedHtml}
